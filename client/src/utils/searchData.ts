@@ -85,10 +85,13 @@ const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 
 /** Best matches first: starts-with beats contains; aliases count too. */
 export function matchWhat(text: string, limit = 7): WhatSuggestion[] {
   const q = norm(text);
-  if (!q) return WHAT.filter((w) => w.kind === "Trade").slice(0, limit);
+  if (!q) return []; // nothing until the person starts typing
   const scored = WHAT.map((w) => {
     const names = [w.label, ...(w.aliases ?? [])].map(norm);
-    const score = names.some((n) => n.startsWith(q)) ? 2 : names.some((n) => n.includes(q) || q.includes(n)) ? 1 : 0;
+    // Start of the name > start of any word > anywhere (only from 3 letters, so "el" doesn't match "welder").
+    const score = names.some((n) => n.startsWith(q)) ? 3
+      : names.some((n) => n.split(" ").some((word) => word.startsWith(q))) ? 2
+      : q.length >= 3 && names.some((n) => n.includes(q)) ? 1 : 0;
     return { w, score };
   }).filter((x) => x.score > 0);
   return scored.sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.w);
@@ -96,10 +99,10 @@ export function matchWhat(text: string, limit = 7): WhatSuggestion[] {
 
 export function matchPlace(text: string, limit = 8): Place[] {
   const q = norm(text);
-  if (!q) return PLACES.filter((p) => p.state === "Odisha" && p.kind === "City").slice(0, 4).concat(PLACES.filter((p) => p.name === "Odisha"));
+  if (!q) return [];
   const scored = PLACES.map((p) => {
     const n = norm(p.name);
-    const score = n.startsWith(q) ? 3 : n.split(" ").some((part) => part.startsWith(q)) ? 2 : n.includes(q) ? 1 : 0;
+    const score = n.startsWith(q) ? 3 : n.split(" ").some((part) => part.startsWith(q)) ? 2 : q.length >= 3 && n.includes(q) ? 1 : 0;
     return { p, score };
   }).filter((x) => x.score > 0);
   // Odisha first on a tie (core region), then shorter names.
@@ -108,8 +111,16 @@ export function matchPlace(text: string, limit = 8): Place[] {
     .slice(0, limit).map((x) => x.p);
 }
 
-/** Typed text that exactly names a trade/industry still gets the exact filter. */
+/** Labels the dashboard uses for its own trade and industry filters (src/lib/labels.ts there). */
+const DASH_LABELS = new Set(["welder", "electrician", "fitter", "machine operator", "driver", "crane operator", "helper", "security guard", "supervisor",
+  "mining", "aluminium metals", "shipping ports", "oil gas", "logistics", "automotive"]);
+
+/**
+ * Text that is exactly one of the dashboard's trades/industries (e.g. "Welder", "Mining")
+ * also gets that filter, so its chip shows as selected. Other text is searched as typed.
+ */
 export function resolveWhat(text: string): WhatSuggestion | undefined {
   const q = norm(text);
-  return q ? WHAT.find((w) => norm(w.label) === q || (w.aliases ?? []).some((a) => norm(a) === q)) : undefined;
+  if (!DASH_LABELS.has(q)) return undefined;
+  return WHAT.find((w) => norm(w.label) === q && (w.trade || w.sector));
 }

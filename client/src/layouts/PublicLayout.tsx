@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { ArrowRight, HardHat, Menu, X } from "lucide-react";
 import { FOOTER_COLUMNS } from "../utils/landingConfig";
-import { app } from "../lib/links";
+import { app, newTab } from "../lib/links";
 import { scrollToY, startSmoothScroll } from "../lib/scroll";
 
 const NAV_LINKS = [
@@ -92,8 +92,8 @@ export const PublicLayout: React.FC = () => {
           </nav>
 
           <div className="hidden items-center gap-2 md:flex">
-            <a href={app.signIn(onEmployer ? "employer" : "worker")} className="rounded-lg px-3.5 py-2 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary focus-ring">Sign in</a>
-            <a href={primaryCta.href} className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition-colors focus-ring ${primaryCta.className}`}>
+            <a href={app.signIn(onEmployer ? "employer" : "worker")} {...newTab(app.signIn(onEmployer ? "employer" : "worker"))} className="rounded-lg px-3.5 py-2 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary focus-ring">Sign in</a>
+            <a href={primaryCta.href} {...newTab(primaryCta.href)} className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition-colors focus-ring ${primaryCta.className}`}>
               {primaryCta.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
@@ -131,9 +131,9 @@ export const PublicLayout: React.FC = () => {
         </ul>
         <div className="mx-4 border-t border-border/60" />
         <div className="flex flex-col gap-2 px-4 py-4">
-          <a href={app.workerSignUp()} className="flex h-12 items-center justify-center rounded-xl bg-primary text-base font-bold text-white">I’m looking for work</a>
-          <a href={app.employerSignUp()} className="flex h-12 items-center justify-center rounded-xl bg-accent text-base font-bold text-[#15100a]">I’m hiring</a>
-          <a href={app.signIn(onEmployer ? "employer" : "worker")} className="flex h-12 items-center justify-center rounded-xl border border-border bg-elevated text-base font-semibold text-text-secondary">Sign in</a>
+          <a href={app.workerSignUp()} {...newTab(app.workerSignUp())} className="flex h-12 items-center justify-center rounded-xl bg-primary text-base font-bold text-white">I’m looking for work</a>
+          <a href={app.employerSignUp()} {...newTab(app.employerSignUp())} className="flex h-12 items-center justify-center rounded-xl bg-accent text-base font-bold text-[#15100a]">I’m hiring</a>
+          <a href={app.signIn(onEmployer ? "employer" : "worker")} {...newTab(app.signIn(onEmployer ? "employer" : "worker"))} className="flex h-12 items-center justify-center rounded-xl border border-border bg-elevated text-base font-semibold text-text-secondary">Sign in</a>
         </div>
       </nav>
 
@@ -162,7 +162,7 @@ export const PublicLayout: React.FC = () => {
                       {link.href.startsWith("/") ? (
                         <Link to={link.href} className="rounded text-sm text-text-secondary transition-colors hover:text-text-primary focus-ring">{link.label}</Link>
                       ) : (
-                        <a href={link.href} className="rounded text-sm text-text-secondary transition-colors hover:text-text-primary focus-ring">{link.label}</a>
+                        <a href={link.href} {...newTab(link.href)} className="rounded text-sm text-text-secondary transition-colors hover:text-text-primary focus-ring">{link.label}</a>
                       )}
                     </li>
                   ))}

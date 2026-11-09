@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { app } from "../lib/links";
+import { app, newTab } from "../lib/links";
 
 export default function NotFound() {
   return (
@@ -10,7 +10,7 @@ export default function NotFound() {
       <p className="mt-4 max-w-md text-base leading-7 text-text-secondary">The link may be old. Jobs, sign-in and applications are in the IndustriaLink app.</p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/" className="btn-primary focus-ring">Go to home</Link>
-        <a href={app.jobs()} className="btn-secondary focus-ring">Find jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+        <a href={app.jobs()} {...newTab(app.jobs())} className="btn-secondary focus-ring">Find jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
       </div>
     </section>
   );

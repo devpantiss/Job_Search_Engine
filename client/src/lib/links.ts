@@ -37,13 +37,25 @@ export const app = {
   employerSignUp: () => withParams("/signup", { as: "employer" }),
   jobs: ({ q, city, trade, sector }: JobQuery = {}) =>
     withParams("/jobs", { q: q?.trim() || undefined, city: city?.trim() || undefined, trade, sector: sector ? SECTOR[sector] ?? sector : undefined }),
-  /** Text that names a known trade or industry becomes the exact filter; anything else stays free text. */
+  /**
+   * Search exactly as typed (q) plus the place (city). If the text is one of the
+   * dashboard's own trades/industries, its filter is added too so the chip shows selected.
+   */
   jobsFor: (text: string, city?: string) => {
     const match = resolveWhat(text);
-    return match?.trade || match?.sector
-      ? app.jobs({ trade: match.trade, sector: match.sector, city })
-      : app.jobs({ q: text, city });
+    return app.jobs({ q: text, city, trade: match?.trade, sector: match?.sector });
   },
+};
+
+/** Dashboard links open in a new tab, so the landing page stays open. */
+export const newTab = (href: string) =>
+  href.startsWith(APP_URL) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+
+/** Open a dashboard page in a new tab from code (search, job cards). */
+export const openApp = (url: string) => {
+  const w = window.open(url, "_blank");
+  if (w) w.opener = null; // the new tab can't control this page
+  else window.location.assign(url); // pop-up blocked: open here instead
 };
 
 export const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || "support@industrialink.in";

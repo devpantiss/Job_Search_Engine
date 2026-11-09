@@ -14,7 +14,7 @@ import { EMPLOYER_FEATURES, EXAMPLE_JOBS, HOW_IT_WORKS_STEPS, type ExampleJob } 
 import { SectorKey } from "../../types/sector.types";
 import { sectorsList } from "../../utils/sectorConfig";
 import { formatCurrency } from "../../utils/formatters";
-import { app } from "../../lib/links";
+import { app, newTab, openApp } from "../../lib/links";
 import { photoSet } from "../../utils/media";
 import { scrollToY } from "../../lib/scroll";
 import JobSearch from "../../components/JobSearch";
@@ -156,7 +156,7 @@ const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
                 aria-label={`${job.title}, ${job.employer}, ${job.state}. ${active ? "Open matching jobs" : "Show this job"}`}
                 onClick={() => {
                   if (didDragRef.current) return;
-                  if (active) window.location.assign(app.jobs({ sector: job.sector }));
+                  if (active) openApp(app.jobs({ sector: job.sector }));
                   else setActiveIndex(index);
                 }}
                 className={`rotating-job-card ${active ? "is-active" : ""} ${depth > 2 ? "is-outside" : ""}`}
@@ -219,7 +219,7 @@ const HomeSectorDepthCard: React.FC<{ sector: typeof HOME_SECTORS[number]; index
         <h3>{sector.label}</h3>
         <p>{sector.jobCategories.slice(0, 3).join(" · ")}</p>
         <div className="industry-depth-meta-stats"><span>{sector.jobCategories.length} trades</span><span>{sector.certifications.length} certificates</span></div>
-        <a tabIndex={active ? 0 : -1} href={app.jobs({ sector: sector.key })} className="industry-depth-meta-link">See jobs <ArrowRight className="h-3.5 w-3.5" /></a>
+        <a tabIndex={active ? 0 : -1} href={app.jobs({ sector: sector.key })} {...newTab(app.jobs({ sector: sector.key }))} className="industry-depth-meta-link">See jobs <ArrowRight className="h-3.5 w-3.5" /></a>
       </div>
     </motion.article>
   );
@@ -365,7 +365,7 @@ export const LandingPage: React.FC = () => {
                   <li className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary-light" aria-hidden="true" />Odisha · India · Global</li>
                 </ul>
 
-                <a href={app.employerSignUp()} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-amber-300 focus-ring">
+                <a href={app.employerSignUp()} {...newTab(app.employerSignUp())} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-amber-300 focus-ring">
                   Hiring? Post a job <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -383,7 +383,7 @@ export const LandingPage: React.FC = () => {
                     {EXAMPLE_JOBS.slice(0, 3).map((job) => {
                       const Icon = SECTOR_ICONS[job.sector];
                       return (
-                        <a key={job.id} href={app.jobs({ sector: job.sector })} className="group flex items-center gap-3 rounded-2xl border border-transparent bg-white/[0.04] p-3 transition-colors hover:border-white/10 hover:bg-white/[0.07]">
+                        <a key={job.id} href={app.jobs({ sector: job.sector })} {...newTab(app.jobs({ sector: job.sector }))} className="group flex items-center gap-3 rounded-2xl border border-transparent bg-white/[0.04] p-3 transition-colors hover:border-white/10 hover:bg-white/[0.07]">
                           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary-light"><Icon className="h-4 w-4" aria-hidden="true" /></span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold text-white">{job.title}</span>
@@ -394,7 +394,7 @@ export const LandingPage: React.FC = () => {
                       );
                     })}
                   </div>
-                  <a href={app.jobs()} className="mt-2 flex items-center justify-between rounded-2xl px-3 py-2.5 text-sm font-semibold text-primary-light transition-colors hover:bg-primary/10">
+                  <a href={app.jobs()} {...newTab(app.jobs())} className="mt-2 flex items-center justify-between rounded-2xl px-3 py-2.5 text-sm font-semibold text-primary-light transition-colors hover:bg-primary/10">
                     See all live jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                 </div>
@@ -424,7 +424,7 @@ export const LandingPage: React.FC = () => {
               <h2 id="featured-jobs-heading" className="section-title mt-4">The kind of work you’ll find</h2>
               <p className="mt-2 text-base text-text-secondary">Example roles from all six sectors. Live openings are in the app.</p>
             </div>
-            <a href={app.jobs()} className="inline-flex shrink-0 items-center gap-1.5 rounded text-sm font-semibold text-primary-light hover:underline focus-ring">
+            <a href={app.jobs()} {...newTab(app.jobs())} className="inline-flex shrink-0 items-center gap-1.5 rounded text-sm font-semibold text-primary-light hover:underline focus-ring">
               See live jobs <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </header>
@@ -461,8 +461,8 @@ export const LandingPage: React.FC = () => {
           </ol>
 
           <div className="mt-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center scroll-reveal">
-            <a href={app.workerSignUp()} className="btn-primary focus-ring">Create free profile <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
-            <a href={app.jobs()} className="btn-secondary focus-ring">Browse without an account</a>
+            <a href={app.workerSignUp()} {...newTab(app.workerSignUp())} className="btn-primary focus-ring">Create free profile <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+            <a href={app.jobs()} {...newTab(app.jobs())} className="btn-secondary focus-ring">Browse without an account</a>
           </div>
         </div>
       </section>
@@ -491,7 +491,7 @@ export const LandingPage: React.FC = () => {
                 ))}
               </ul>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href={app.employerSignUp()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-bold text-[#0B0803] transition-colors hover:bg-amber-400 focus-ring">
+                <a href={app.employerSignUp()} {...newTab(app.employerSignUp())} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-bold text-[#0B0803] transition-colors hover:bg-amber-400 focus-ring">
                   Post a job <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <Link to="/for-employers" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-7 text-sm font-semibold text-white transition-colors hover:bg-white/[0.08] focus-ring">
@@ -532,8 +532,8 @@ export const LandingPage: React.FC = () => {
             Create a free profile and apply to industrial jobs in Odisha, across India and abroad.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a href={app.jobs()} className="btn-primary px-8 py-4 text-base focus-ring">Find jobs <ArrowRight className="h-5 w-5" aria-hidden="true" /></a>
-            <a href={app.workerSignUp()} className="btn-secondary px-8 py-4 text-base focus-ring">Create free profile <UserRound className="h-4 w-4" aria-hidden="true" /></a>
+            <a href={app.jobs()} {...newTab(app.jobs())} className="btn-primary px-8 py-4 text-base focus-ring">Find jobs <ArrowRight className="h-5 w-5" aria-hidden="true" /></a>
+            <a href={app.workerSignUp()} {...newTab(app.workerSignUp())} className="btn-secondary px-8 py-4 text-base focus-ring">Create free profile <UserRound className="h-4 w-4" aria-hidden="true" /></a>
           </div>
           <ul role="list" className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {["Free for workers", "No placement fees", "Employers approved before posting"].map((item) => (

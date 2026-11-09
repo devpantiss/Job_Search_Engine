@@ -11,7 +11,7 @@ import {
   Clock3, Construction, Factory, FileCheck2, GraduationCap, HardHat, HeartHandshake, LayoutDashboard, LifeBuoy, MapPin,
   Plus, Search, ShieldCheck, Smartphone, Star, Target, Truck, UsersRound, Utensils, WalletCards, X, Zap, BookOpen,
 } from "lucide-react";
-import { app, contactLink } from "../../lib/links";
+import { app, contactLink, newTab } from "../../lib/links";
 import { photo, photoSet } from "../../utils/media";
 import { EXAMPLE_JOBS } from "../../utils/landingConfig";
 import { formatCurrency } from "../../utils/formatters";
@@ -144,7 +144,7 @@ function FAQSection({ audience }: { audience: Audience }) {
           </label>
         </div>
         <div className="space-y-3">
-          {items.length === 0 && <p className="rounded-2xl border border-white/[0.08] px-6 py-5 text-base text-white/70">No question matches “{query}”. <a className="font-semibold text-white underline" href={contactLink("Question about IndustriaLink")}>Ask us</a>.</p>}
+          {items.length === 0 && <p className="rounded-2xl border border-white/[0.08] px-6 py-5 text-base text-white/70">No question matches “{query}”. <a className="font-semibold text-white underline" href={contactLink("Question about IndustriaLink")} {...newTab(contactLink("Question about IndustriaLink"))}>Ask us</a>.</p>}
           {items.map(([question, answer], i) => (
             <motion.div {...reveal} key={question} className="overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03]">
               <button type="button" className="flex min-h-16 w-full items-center justify-between gap-5 px-5 text-left text-base font-semibold text-white focus-ring sm:px-6" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
@@ -187,8 +187,8 @@ function EmployeeHero() {
           <p className="mt-7 max-w-xl text-base leading-7 text-white/80 sm:text-lg">Find industrial jobs across India. One profile, clear applications, and no placement fees.</p>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }} className="mt-9 flex flex-col gap-3 sm:flex-row">
-          <a href={app.jobs()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-bold text-white transition-colors hover:bg-primary-hover focus-ring">Find jobs<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
-          <a href={app.workerSignUp()} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-black/20 px-6 text-base font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.08] focus-ring">Create your free profile</a>
+          <a href={app.jobs()} {...newTab(app.jobs())} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-bold text-white transition-colors hover:bg-primary-hover focus-ring">Find jobs<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+          <a href={app.workerSignUp()} {...newTab(app.workerSignUp())} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-black/20 px-6 text-base font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.08] focus-ring">Create your free profile</a>
         </motion.div>
         <div className="mt-12 grid max-w-xl grid-cols-3 gap-6"><Fact value="6" label="Industrial sectors" /><Fact value="3" label="Odisha · India · Global" /><Fact value="₹0" label="Placement fees" /></div>
       </div>
@@ -207,8 +207,8 @@ function EmployerHero() {
           <h1 className="hero-title mt-6 max-w-4xl text-white">Build a workforce<br />that keeps production <span className="text-accent">moving.</span></h1>
           <p className="mt-7 max-w-xl text-base leading-7 text-white/80 sm:text-lg">From verified profiles to final shortlist, run industrial hiring with speed, structure and confidence.</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <a href={app.employerSignUp()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-[#15100a] transition-colors hover:bg-amber-400 focus-ring">Post a job<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
-            <a href={contactLink("I’d like a demo of IndustriaLink for hiring")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/20 px-6 text-base font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.08] focus-ring">Book a demo</a>
+            <a href={app.employerSignUp()} {...newTab(app.employerSignUp())} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-[#15100a] transition-colors hover:bg-amber-400 focus-ring">Post a job<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+            <a href={contactLink("I’d like a demo of IndustriaLink for hiring")} {...newTab(contactLink("I’d like a demo of IndustriaLink for hiring"))} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/20 px-6 text-base font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.08] focus-ring">Book a demo</a>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/75">
             <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-accent" aria-hidden="true" />Verified, skill-first profiles</span>
@@ -247,7 +247,7 @@ function EmployeeSectorWorld({ world, index, progress, active }: { world: typeof
         <motion.div style={{ x: titleX, opacity: titleOpacity }} className="employee-sector-world-title"><span>{world.lineOne}</span><span>{world.lineTwo}</span></motion.div>
         <footer className="employee-sector-world-footer">
           <div><span>{world.name}</span><p>{world.body}</p></div>
-          <a tabIndex={active ? 0 : -1} href={app.jobsFor(world.query)}>See {world.name.toLowerCase()} jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+          <a tabIndex={active ? 0 : -1} href={app.jobsFor(world.query)} {...newTab(app.jobsFor(world.query))}>See {world.name.toLowerCase()} jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
         </footer>
       </motion.div>
     </motion.article>
@@ -327,7 +327,7 @@ function EmployerTalentAtlas() {
                     <h3>{item.name}</h3>
                     <p>{`Find ${item.name.toLowerCase()}s with their skills, certificates and experience on one profile.`}</p>
                     <div className="employer-spectrum-meta"><span>Certificates on profile</span><span>Odisha · India · Global</span></div>
-                    <a tabIndex={selected ? 0 : -1} href={app.employerSignUp()}>Hire {item.name.toLowerCase()}s <ArrowRight aria-hidden="true" /></a>
+                    <a tabIndex={selected ? 0 : -1} href={app.employerSignUp()} {...newTab(app.employerSignUp())}>Hire {item.name.toLowerCase()}s <ArrowRight aria-hidden="true" /></a>
                   </div>
                 </article>
               );
@@ -370,7 +370,7 @@ function EmployerPrograms() {
               <h3>{program.title}</h3>
               <p>{program.body}</p>
               <div className="employer-program-principles"><span><Check aria-hidden="true" />Scope set with you</span><span><Check aria-hidden="true" />One contact person</span><span><Check aria-hidden="true" />Progress you can see</span></div>
-              <a href={contactLink(`Hiring program: ${program.title}`)}>Talk to us about this <ArrowRight aria-hidden="true" /></a>
+              <a href={contactLink(`Hiring program: ${program.title}`)} {...newTab(contactLink(`Hiring program: ${program.title}`))}>Talk to us about this <ArrowRight aria-hidden="true" /></a>
             </div>
             <div className="employer-program-stage-visual" aria-hidden="true">
               <span className="employer-program-stage-number">{pad(activeProgram + 1)}</span>
@@ -417,7 +417,7 @@ function EmployerPricingCarousel() {
                   {visibleFeatures.map((feature) => <p key={feature}><CheckCircle2 aria-hidden="true" />{feature}</p>)}
                 </div>
                 {plan.features.length > 4 && <button type="button" tabIndex={isActive ? 0 : -1} className="employer-plan-more" aria-expanded={expanded} onClick={() => setExpandedPlans((current) => ({ ...current, [index]: !expanded }))}>{expanded ? "Show less" : `See all ${plan.features.length}`}<ChevronDown aria-hidden="true" /></button>}
-                <a tabIndex={isActive ? 0 : -1} href={plan.href} className="employer-plan-cta">{plan.cta}<ArrowRight aria-hidden="true" /></a>
+                <a tabIndex={isActive ? 0 : -1} href={plan.href} {...newTab(plan.href)} className="employer-plan-cta">{plan.cta}<ArrowRight aria-hidden="true" /></a>
               </article>
             );
           })}
@@ -574,7 +574,7 @@ function EmployerProcess() {
             </motion.li>
           ))}
         </ol>
-        <footer><p><ShieldCheck /> Every stage stays visible to the people responsible for the hire.</p><a href={app.employerSignUp()}>Post your first job <ArrowRight /></a></footer>
+        <footer><p><ShieldCheck /> Every stage stays visible to the people responsible for the hire.</p><a href={app.employerSignUp()} {...newTab(app.employerSignUp())}>Post your first job <ArrowRight /></a></footer>
       </motion.div>
     </div></section>
   );
@@ -599,7 +599,7 @@ function JobsMarquee() {
               <span className="rounded-lg border border-white/10 px-2.5 py-1.5 text-sm text-white/75">{formatCurrency(job.salaryMin, job.currency)}–{formatCurrency(job.salaryMax, job.currency)}</span>
               <span className="rounded-lg border border-white/10 px-2.5 py-1.5 text-sm text-white/75">{job.experienceMin}–{job.experienceMax} yrs</span>
             </div>
-            <a tabIndex={i >= cards.length ? -1 : 0} href={app.jobs({ sector: job.sector })} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-light hover:text-blue-300">See similar jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+            <a tabIndex={i >= cards.length ? -1 : 0} href={app.jobs({ sector: job.sector })} {...newTab(app.jobs({ sector: job.sector }))} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-light hover:text-blue-300">See similar jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
           </article>
         ))}
       </div>
@@ -654,7 +654,7 @@ function EmployeePhone() {
         <div>
           <SectionHeader eyebrow="On your phone" title="Built mobile-first for India’s workforce." body="Find jobs, upload documents and follow every application from your phone. No app download needed." />
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={app.workerSignUp()} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 text-base font-semibold text-white transition-colors hover:bg-primary-hover focus-ring">Create free profile <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+            <a href={app.workerSignUp()} {...newTab(app.workerSignUp())} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 text-base font-semibold text-white transition-colors hover:bg-primary-hover focus-ring">Create free profile <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
           </div>
         </div>
       </div>
@@ -789,8 +789,8 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
           <h2 className="hero-title mx-auto mt-6 max-w-4xl text-white">{isEmployer ? "Build your next industrial team with clarity." : "Your next job starts with one profile."}</h2>
           <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-white/70 sm:text-lg">{isEmployer ? "Post your first job, or talk to our team about a larger hiring plan." : "Create your profile and put your skills in front of approved employers."}</p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={isEmployer ? app.employerSignUp() : app.jobs()} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-base font-bold transition-colors focus-ring ${isEmployer ? "bg-accent text-black hover:bg-amber-400" : "bg-primary text-white hover:bg-primary-hover"}`}>{isEmployer ? "Post a job" : "Find jobs"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
-            <a href={isEmployer ? contactLink("I’d like a demo of IndustriaLink for hiring") : app.workerSignUp()} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[.04] px-6 text-base font-semibold text-white transition-colors hover:bg-white/[.08] focus-ring">{isEmployer ? "Book a demo" : "Create profile"}</a>
+            <a href={isEmployer ? app.employerSignUp() : app.jobs()} {...newTab(isEmployer ? app.employerSignUp() : app.jobs())} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-base font-bold transition-colors focus-ring ${isEmployer ? "bg-accent text-black hover:bg-amber-400" : "bg-primary text-white hover:bg-primary-hover"}`}>{isEmployer ? "Post a job" : "Find jobs"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+            <a href={isEmployer ? contactLink("I’d like a demo of IndustriaLink for hiring") : app.workerSignUp()} {...newTab(isEmployer ? contactLink("I’d like a demo of IndustriaLink for hiring") : app.workerSignUp())} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[.04] px-6 text-base font-semibold text-white transition-colors hover:bg-white/[.08] focus-ring">{isEmployer ? "Book a demo" : "Create profile"}</a>
           </div>
         </motion.div>
       </section>
@@ -810,7 +810,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
             <motion.div id="mobile-quick-actions" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} transition={{ duration: 0.18 }}
               className="absolute bottom-16 right-0 w-60 overflow-hidden rounded-2xl border border-white/10 bg-[#11141a] p-2 shadow-[0_20px_60px_rgba(0,0,0,.5)]">
               {quickActions.map((action) => (
-                <a key={action.label} href={action.href} onClick={() => setMobileActionsOpen(false)}
+                <a key={action.label} href={action.href} {...newTab(action.href)} onClick={() => setMobileActionsOpen(false)}
                   className={`mt-1 flex min-h-12 items-center justify-between rounded-xl px-3 text-sm font-semibold first:mt-0 ${action.primary ? (isEmployer ? "bg-accent text-black" : "bg-primary text-white") : "border border-white/10 text-white"}`}>
                   {action.label}{action.label === "Contact us" ? <LifeBuoy className="h-4 w-4" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 </a>
