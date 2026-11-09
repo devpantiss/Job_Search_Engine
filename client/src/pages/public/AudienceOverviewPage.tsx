@@ -247,7 +247,7 @@ function EmployeeSectorWorld({ world, index, progress, active }: { world: typeof
         <motion.div style={{ x: titleX, opacity: titleOpacity }} className="employee-sector-world-title"><span>{world.lineOne}</span><span>{world.lineTwo}</span></motion.div>
         <footer className="employee-sector-world-footer">
           <div><span>{world.name}</span><p>{world.body}</p></div>
-          <a tabIndex={active ? 0 : -1} href={app.jobs({ q: world.query })}>See {world.name.toLowerCase()} jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+          <a tabIndex={active ? 0 : -1} href={app.jobsFor(world.query)}>See {world.name.toLowerCase()} jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
         </footer>
       </motion.div>
     </motion.article>
@@ -599,7 +599,7 @@ function JobsMarquee() {
               <span className="rounded-lg border border-white/10 px-2.5 py-1.5 text-sm text-white/75">{formatCurrency(job.salaryMin, job.currency)}–{formatCurrency(job.salaryMax, job.currency)}</span>
               <span className="rounded-lg border border-white/10 px-2.5 py-1.5 text-sm text-white/75">{job.experienceMin}–{job.experienceMax} yrs</span>
             </div>
-            <a tabIndex={i >= cards.length ? -1 : 0} href={app.jobs({ q: job.title })} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-light hover:text-blue-300">See similar jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+            <a tabIndex={i >= cards.length ? -1 : 0} href={app.jobs({ sector: job.sector })} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-light hover:text-blue-300">See similar jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
           </article>
         ))}
       </div>

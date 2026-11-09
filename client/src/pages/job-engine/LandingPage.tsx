@@ -10,15 +10,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { EMPLOYER_FEATURES, EXAMPLE_JOBS, HOW_IT_WORKS_STEPS, POPULAR_TAGS, type ExampleJob } from "../../utils/landingConfig";
+import { EMPLOYER_FEATURES, EXAMPLE_JOBS, HOW_IT_WORKS_STEPS, type ExampleJob } from "../../utils/landingConfig";
 import { SectorKey } from "../../types/sector.types";
 import { sectorsList } from "../../utils/sectorConfig";
 import { formatCurrency } from "../../utils/formatters";
 import { app } from "../../lib/links";
 import { photoSet } from "../../utils/media";
 import { scrollToY } from "../../lib/scroll";
+import JobSearch from "../../components/JobSearch";
 import {
-  ArrowRight, BadgeCheck, Briefcase, Building, CheckCircle2, ChevronLeft, ChevronRight, Clock3,
+  ArrowRight, BadgeCheck, Briefcase, Building, CheckCircle2, ChevronLeft, ChevronRight,
   Download, Factory, Flame, Fuel, Globe, HardHat, MapPin, Pause, Play, Search, Ship, Truck, UserRound, Users, WalletCards,
 } from "lucide-react";
 
@@ -35,7 +36,7 @@ const SECTOR_ICONS: Record<SectorKey, React.ElementType> = {
 /** Real photos, one per sector. */
 const SECTOR_PHOTOS: Record<SectorKey, string> = {
   mining: "mining",
-  aluminium: "steel-pour",
+  aluminium: "furnace-sparks",
   shipping: "port",
   petroleum: "refinery",
   logistics: "warehouse-forklift",
@@ -155,7 +156,7 @@ const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
                 aria-label={`${job.title}, ${job.employer}, ${job.state}. ${active ? "Open matching jobs" : "Show this job"}`}
                 onClick={() => {
                   if (didDragRef.current) return;
-                  if (active) window.location.assign(app.jobs({ q: job.title }));
+                  if (active) window.location.assign(app.jobs({ sector: job.sector }));
                   else setActiveIndex(index);
                 }}
                 className={`rotating-job-card ${active ? "is-active" : ""} ${depth > 2 ? "is-outside" : ""}`}
@@ -273,15 +274,6 @@ const HomeSectorDepthGallery: React.FC = () => {
   );
 };
 
-/* ─── Recent searches (stored on this device only) ───────────────────────── */
-const RECENT_KEY = "il-recent-searches";
-const readRecent = (): string[] => {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string").slice(0, 5) : [];
-  } catch { return []; }
-};
-
 const FACTS = [
   { label: "Industrial sectors", value: "6", icon: Factory },
   { label: "Hiring regions", value: "3", icon: Globe },
@@ -293,14 +285,9 @@ const FACTS = [
    PAGE
 ══════════════════════════════════════════════════════════════════════════ */
 export const LandingPage: React.FC = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [locationQuery, setLocationQuery] = useState("");
-  const [searchFocused, setSearchFocused] = useState(false);
-  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [zoomEnabled, setZoomEnabled] = useState(false);
   const statsRef = useRef<HTMLElement>(null);
   const [statsVisible, setStatsVisible] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
   const heroZoomRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -317,8 +304,6 @@ export const LandingPage: React.FC = () => {
   const heroProgress = useSpring(heroZoomProgress, { stiffness: 130, damping: 28, mass: 0.22 });
   const foregroundScale = useTransform(heroProgress, [0, 0.75], [1, 1.6]);
   const foregroundOpacity = useTransform(heroProgress, [0.15, 0.75], [1, 0]);
-
-  useEffect(() => { setRecentSearches(readRecent()); }, []);
 
   useEffect(() => {
     const el = statsRef.current;
@@ -338,30 +323,6 @@ export const LandingPage: React.FC = () => {
     return () => obs.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!searchFocused) return;
-    const close = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !searchRef.current?.contains(event.target as Node)) setSearchFocused(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
-  }, [searchFocused]);
-
-  const goSearch = (query: string, location = "") => {
-    if (query) {
-      const updated = [query, ...recentSearches.filter((item) => item !== query)].slice(0, 5);
-      setRecentSearches(updated);
-      try { localStorage.setItem(RECENT_KEY, JSON.stringify(updated)); } catch { /* storage blocked */ }
-    }
-    window.location.assign(app.jobs({ q: query || undefined, loc: location || undefined }));
-  };
-
-  const handleSearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    goSearch(searchQuery.trim(), locationQuery.trim());
-  };
-
   return (
     <div className="premium-landing flex flex-col overflow-x-clip bg-background text-text-primary">
       {/* ═══ HERO: worksite photo zooms away into the globe ═══ */}
@@ -377,7 +338,7 @@ export const LandingPage: React.FC = () => {
 
           <motion.div aria-hidden="true" className="home-zoom-hero-foreground"
             style={zoomEnabled && !reduceMotion ? { scale: foregroundScale, opacity: foregroundOpacity } : undefined}>
-            <img {...photoSet("hero-worker", "100vw")} alt="" decoding="async" />
+            <img {...photoSet("steel-pour", "100vw")} alt="" decoding="async" />
           </motion.div>
 
           <div className="home-zoom-hero-content">
@@ -396,49 +357,7 @@ export const LandingPage: React.FC = () => {
                   Search industrial jobs by trade, certificate and location. Apply directly, follow every step, and grow your career without a middleman.
                 </p>
 
-                <div ref={searchRef} className="relative mt-8">
-                  <form onSubmit={handleSearch} role="search" aria-label="Job search"
-                    className="relative rounded-[20px] border border-white/12 bg-[#0b0e14]/90 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition focus-within:border-primary/50">
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <div className="relative flex-1">
-                        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" aria-hidden="true" />
-                        <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onFocus={() => setSearchFocused(true)}
-                          placeholder="Trade or certificate, e.g. Welder" aria-label="Trade or certificate" enterKeyHint="search"
-                          className="h-[52px] w-full rounded-xl bg-white/[0.04] pl-11 pr-4 text-base text-white outline-none placeholder:text-white/45" />
-                      </div>
-                      <div className="relative sm:w-48">
-                        <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" aria-hidden="true" />
-                        <input type="text" value={locationQuery} onChange={(event) => setLocationQuery(event.target.value)} placeholder="District or state" aria-label="Location"
-                          className="h-[52px] w-full rounded-xl bg-white/[0.04] pl-10 pr-4 text-base text-white outline-none placeholder:text-white/45" />
-                      </div>
-                      <button type="submit" className="flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-7 text-base font-bold text-white transition-colors hover:bg-primary-hover focus-ring">
-                        <Search className="h-4 w-4" aria-hidden="true" /> Search jobs
-                      </button>
-                    </div>
-
-                    {searchFocused && recentSearches.length > 0 && (
-                      <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0e14] p-2 shadow-elevated">
-                        <p className="px-3 py-1.5 text-xs font-semibold text-text-secondary">Recent searches</p>
-                        {recentSearches.map((query) => (
-                          <button key={query} type="button" onClick={() => { setSearchQuery(query); setSearchFocused(false); }}
-                            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-white/80 transition-colors hover:bg-white/5 hover:text-white">
-                            <Clock3 className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" /> {query}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </form>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <span className="mr-1 text-sm text-white/70">Popular:</span>
-                    {POPULAR_TAGS.map((tag) => (
-                      <button key={tag.query} type="button" onClick={() => goSearch(tag.query)}
-                        className="rounded-full border border-white/15 bg-black/25 px-3.5 py-1.5 text-sm font-medium text-white/80 transition-colors hover:border-white/30 hover:text-white focus-ring">
-                        {tag.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <div className="mt-8"><JobSearch /></div>
 
                 <ul role="list" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/80">
                   <li className="flex items-center gap-2"><WalletCards className="h-4 w-4 text-primary-light" aria-hidden="true" />Free for workers</li>
@@ -464,7 +383,7 @@ export const LandingPage: React.FC = () => {
                     {EXAMPLE_JOBS.slice(0, 3).map((job) => {
                       const Icon = SECTOR_ICONS[job.sector];
                       return (
-                        <a key={job.id} href={app.jobs({ q: job.title })} className="group flex items-center gap-3 rounded-2xl border border-transparent bg-white/[0.04] p-3 transition-colors hover:border-white/10 hover:bg-white/[0.07]">
+                        <a key={job.id} href={app.jobs({ sector: job.sector })} className="group flex items-center gap-3 rounded-2xl border border-transparent bg-white/[0.04] p-3 transition-colors hover:border-white/10 hover:bg-white/[0.07]">
                           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary-light"><Icon className="h-4 w-4" aria-hidden="true" /></span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold text-white">{job.title}</span>

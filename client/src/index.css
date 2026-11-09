@@ -56,6 +56,13 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 
+  /* Headlines: Plus Jakarta Sans (same as the dashboard). Body text: Inter. */
+  h1, h2, h3,
+  .hero-title, .section-title,
+  .employee-sector-world-title, .rotating-job-card strong {
+    font-family: theme("fontFamily.display");
+  }
+
   ::selection {
     background: rgba(37,99,235,0.3);
     color: #F1F5F9;
@@ -155,15 +162,15 @@
 
   /* ── Type scale ── */
   .hero-title {
-    font-size: clamp(2.75rem, 6vw, 5.5rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.035em;
+    font-size: clamp(2.6rem, 5.4vw, 5rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
   }
   .section-title {
     @apply text-text-primary;
-    font-size: clamp(2rem, 3.6vw, 3.25rem);
-    font-weight: 700;
+    font-size: clamp(2rem, 3.4vw, 3.1rem);
+    font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.025em;
   }
@@ -238,9 +245,11 @@
     display: flex;
     align-items: center;
     overflow: hidden;
-    background: linear-gradient(90deg, rgba(1,5,9,.86), rgba(1,5,9,.5) 55%, rgba(1,5,9,.2));
+    background:
+      linear-gradient(180deg, rgba(1,5,9,.35), transparent 22%, transparent 75%, rgba(1,5,9,.55)),
+      linear-gradient(90deg, rgba(1,5,9,.93) 0%, rgba(1,5,9,.78) 42%, rgba(1,5,9,.3) 72%, rgba(1,5,9,.15));
   }
-  .home-zoom-hero-foreground img { object-position: 62% center; }
+  .home-zoom-hero-foreground img { object-position: 72% center; }
 
   /* Desktop: the photo zooms away into the globe over two screens of scroll. */
   .home-zoom-hero-shell.is-zooming { height: 200dvh; }

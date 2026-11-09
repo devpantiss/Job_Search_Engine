@@ -42,7 +42,7 @@ const config: Config = {
       fontFamily: {
         sans: ["\"Inter Variable\"", "Inter", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "Fira Code", "monospace"],
-        display: ["\"Inter Variable\"", "Inter", "system-ui", "sans-serif"],
+        display: ["\"Plus Jakarta Sans Variable\"", "\"Inter Variable\"", "system-ui", "sans-serif"],
       },
       fontSize: {
         "2xs": ["10px", { lineHeight: "16px" }],
