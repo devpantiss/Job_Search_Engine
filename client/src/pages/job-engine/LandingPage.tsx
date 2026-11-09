@@ -1,209 +1,90 @@
 /**
- * LandingPage.tsx — Premium 2026 redesign
+ * Home page.
  *
- * Key upgrades:
- *  - Glassmorphism floating search card with recent/trending searches
- *  - Animated counters (Intersection Observer)
- *  - Bento sector grid with sector-color gradients + 3D hover
- *  - Cinematic job cards with AI match score, hot badge, salary highlight
- *  - Testimonial carousel with auto-scroll
- *  - Scroll-reveal animations throughout
- *  - Premium employer promo with glassmorphism feature cards
+ *  - Hero: two-layer scroll zoom (worksite photo zooms away into the globe).
+ *    Headline and search are visible from the first frame.
+ *  - Facts bar, scroll-driven sector gallery, job orbit, 3 steps,
+ *    employer block, closing call to action.
+ *  - Jobs, sign-up and search open the IndustriaLink app (separate dashboard).
  */
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
-import {
-  EMPLOYER_FEATURES,
-  HOW_IT_WORKS_STEPS,
-  POPULAR_TAGS,
-  TESTIMONIALS,
-} from "../../utils/landingConfig";
-import { getJobsList } from "../../services/jobService";
-import { Job } from "../../types/job.types";
+import { EMPLOYER_FEATURES, EXAMPLE_JOBS, HOW_IT_WORKS_STEPS, POPULAR_TAGS, type ExampleJob } from "../../utils/landingConfig";
 import { SectorKey } from "../../types/sector.types";
 import { sectorsList } from "../../utils/sectorConfig";
 import { formatCurrency } from "../../utils/formatters";
+import { app } from "../../lib/links";
+import { photoSet } from "../../utils/media";
+import { scrollToY } from "../../lib/scroll";
 import {
-  ArrowRight,
-  BadgeCheck,
-  Briefcase,
-  Building,
-  CheckCircle2,
-  ChevronRight,
-  Flame,
-  Globe,
-  HardHat,
-  MapPin,
-  Search,
-  Shield,
-  Ship,
-  Sparkles,
-  Star,
-  TrendingUp,
-  Truck,
-  UserRound,
-  Users,
-  Zap,
-  Clock3,
-  BarChart3,
-  ChevronLeft,
-  Pause,
-  Play,
+  ArrowRight, BadgeCheck, Briefcase, Building, CheckCircle2, ChevronLeft, ChevronRight, Clock3,
+  Download, Factory, Flame, Fuel, Globe, HardHat, MapPin, Pause, Play, Search, Ship, Truck, UserRound, Users, WalletCards,
 } from "lucide-react";
 
-/* ─── Sector icon map ─────────────────────────────────────────────────────── */
-const SECTOR_ICONS: Partial<Record<SectorKey, React.ElementType>> = {
+/* ─── Sectors ─────────────────────────────────────────────────────────────── */
+const SECTOR_ICONS: Record<SectorKey, React.ElementType> = {
   mining: HardHat,
   aluminium: Flame,
   shipping: Ship,
-  petroleum: Briefcase,
+  petroleum: Fuel,
   logistics: Truck,
-  automotive: Zap,
+  automotive: Factory,
 };
 
-const SECTOR_IMAGES: Partial<Record<SectorKey, string>> = {
-  mining: "/media/sectors/mining.jpg",
-  aluminium: "/media/sectors/aluminium.jpg",
-  shipping: "/media/sectors/shipping.jpg",
-  petroleum: "/media/sectors/petroleum.jpg",
-  logistics: "/media/sectors/logistics.jpg",
-  automotive: "/media/sectors/automotive.jpg",
+/** Real photos, one per sector. */
+const SECTOR_PHOTOS: Record<SectorKey, string> = {
+  mining: "mining",
+  aluminium: "steel-pour",
+  shipping: "port",
+  petroleum: "refinery",
+  logistics: "warehouse-forklift",
+  automotive: "car-plant",
 };
 
 const HOME_SECTORS = sectorsList.slice(0, 6);
+/* Mood colours behind the gallery: [background, glow one, glow two]. Toned down so photos lead. */
 const HOME_SECTOR_MOODS = [
-  ["#100d08", "#b45309", "#f59e0b"], ["#0d1117", "#475569", "#94a3b8"],
-  ["#07131b", "#0369a1", "#38bdf8"], ["#150d08", "#c2410c", "#fb923c"],
-  ["#071512", "#047857", "#2dd4bf"], ["#110d19", "#6d28d9", "#a78bfa"],
+  ["#0f0d09", "#92500f", "#c98a1c"], ["#0d1015", "#46505e", "#7f8a99"],
+  ["#08121a", "#14587e", "#3a9bc4"], ["#130e09", "#9a4318", "#cf7a40"],
+  ["#081411", "#1f6650", "#3fa98f"], ["#100e17", "#553a91", "#8c78c4"],
 ] as const;
 
-type FeaturedJob = Pick<
-  Job,
-  | "id"
-  | "title"
-  | "companyName"
-  | "sector"
-  | "experienceMin"
-  | "experienceMax"
-  | "salaryMin"
-  | "salaryMax"
-  | "currency"
-  | "location"
-  | "state"
-  | "openings"
-  | "providesAccommodation"
-  | "hazardPay"
-  | "postedAt"
->;
+const salary = (job: ExampleJob) =>
+  `${formatCurrency(job.salaryMin, job.currency)}–${formatCurrency(job.salaryMax, job.currency)}`;
+const pad = (n: number) => String(n).padStart(2, "0");
 
-/* Mirrors active records from the server seed so the public showcase remains
-   useful when the API is offline during local development. */
-const FEATURED_JOB_FALLBACK: FeaturedJob[] = [
-  {
-    id: "JOB-1001", title: "Underground Drill Operator",
-    companyName: "Vedanta Mining & Aluminium Corp Ltd", sector: "mining",
-    experienceMin: 3, experienceMax: 8, salaryMin: 35000, salaryMax: 48000,
-    currency: "INR", location: "Jharsuguda Aluminium Plant", state: "Odisha",
-    openings: 4, providesAccommodation: true, hazardPay: true,
-    postedAt: "2026-06-20T00:00:00.000Z",
-  },
-  {
-    id: "JOB-1004", title: "Potline Smelter Operator",
-    companyName: "Vedanta Mining & Aluminium Corp Ltd", sector: "aluminium",
-    experienceMin: 2, experienceMax: 6, salaryMin: 32000, salaryMax: 42000,
-    currency: "INR", location: "Lanjigarh Alumina Smelter", state: "Odisha",
-    openings: 12, providesAccommodation: true, hazardPay: true,
-    postedAt: "2026-06-18T00:00:00.000Z",
-  },
-  {
-    id: "JOB-1007", title: "Offshore Rig Roughneck",
-    companyName: "Reliance Petroleum Ltd", sector: "petroleum",
-    experienceMin: 2, experienceMax: 6, salaryMin: 50000, salaryMax: 75000,
-    currency: "INR", location: "Kakinada Onshore Gas Terminal", state: "Andhra Pradesh",
-    openings: 8, providesAccommodation: true, hazardPay: true,
-    postedAt: "2026-06-15T00:00:00.000Z",
-  },
-  {
-    id: "JOB-1010", title: "Able Bodied Seaman (AB)",
-    companyName: "Maersk Shipping", sector: "shipping",
-    experienceMin: 3, experienceMax: 8, salaryMin: 1500, salaryMax: 2200,
-    currency: "USD", location: "Kochi Marine Base", state: "Kerala",
-    openings: 15, providesAccommodation: true, hazardPay: false,
-    postedAt: "2026-06-12T00:00:00.000Z",
-  },
-  {
-    id: "JOB-1013", title: "Heavy Cargo Truck Driver",
-    companyName: "Maersk Shipping", sector: "logistics",
-    experienceMin: 5, experienceMax: 15, salaryMin: 30000, salaryMax: 45000,
-    currency: "INR", location: "Nhava Sheva Terminal", state: "Maharashtra",
-    openings: 20, providesAccommodation: true, hazardPay: false,
-    postedAt: "2026-06-16T00:00:00.000Z",
-  },
-  {
-    id: "JOB-1014", title: "EV HV Battery System Assembler",
-    companyName: "Tata EV", sector: "automotive",
-    experienceMin: 1, experienceMax: 5, salaryMin: 24000, salaryMax: 35000,
-    currency: "INR", location: "Pune EV Plant", state: "Maharashtra",
-    openings: 15, providesAccommodation: true, hazardPay: false,
-    postedAt: "2026-06-14T00:00:00.000Z",
-  },
-];
-
-/* ─── Animated counter hook ─────────────────────────────────────────────── */
-function useCounterAnimation(targetStr: string, duration = 1500, triggered = false) {
-  const [display, setDisplay] = useState("0");
-
+/* ─── Count-up for the facts bar (runs once) ─────────────────────────────── */
+function useCounterAnimation(targetStr: string, duration = 1200, triggered = false) {
+  const [display, setDisplay] = useState(targetStr);
   useEffect(() => {
     if (!triggered) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDisplay(targetStr);
-      return;
-    }
-    const match = targetStr.match(/[\d,]+/);
-    if (!match) { setDisplay(targetStr); return; }
-    const target = parseInt(match[0].replace(/,/g, ""));
-    const suffix = targetStr.replace(/[\d,]+/, "");
+    const match = targetStr.match(/\d+/);
+    if (!match || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setDisplay(targetStr); return; }
+    const target = parseInt(match[0], 10);
     const start = performance.now();
-    const raf = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
-      const value = Math.round(eased * target);
-      setDisplay(value.toLocaleString() + suffix);
-      if (progress < 1) requestAnimationFrame(raf);
+    let frame = 0;
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / duration, 1);
+      setDisplay(targetStr.replace(/\d+/, String(Math.round((1 - Math.pow(1 - p, 4)) * target))));
+      if (p < 1) frame = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(raf);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [triggered, targetStr, duration]);
-
   return display;
 }
 
-
-
-/* ─── Stat card with animated counter ───────────────────────────────────── */
-const StatCard: React.FC<{
-  label: string;
-  value: string;
-  icon: React.ElementType;
-  color: string;
-  bg: string;
-  triggered: boolean;
-}> = ({ label, value, icon: Icon, color, bg, triggered }) => {
-  const display = useCounterAnimation(value, 1500, triggered);
+const StatCard: React.FC<{ label: string; value: string; icon: React.ElementType; triggered: boolean }> = ({ label, value, icon: Icon, triggered }) => {
+  const display = useCounterAnimation(value, 1200, triggered);
   return (
     <div className="flex min-w-0 items-center gap-3 border-white/[0.07] py-1 md:border-l md:pl-6 first:md:border-l-0 first:md:pl-0">
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${bg}`}>
-        <Icon className={`h-4 w-4 ${color}`} aria-hidden="true" />
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
+        <Icon className="h-[18px] w-[18px] text-primary-light" aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <dt className="truncate text-[11px] font-medium text-text-muted">{label}</dt>
-        <dd className="mt-0.5 text-xl font-bold tabular-nums text-text-primary sm:text-2xl">
+        <dt className="text-sm text-text-secondary">{label}</dt>
+        <dd className="mt-0.5 text-2xl font-bold tabular-nums text-text-primary">
           <span aria-hidden="true">{display}</span>
           <span className="sr-only">{value}</span>
         </dd>
@@ -212,111 +93,57 @@ const StatCard: React.FC<{
   );
 };
 
-/* ─── Job card skeleton ───────────────────────────────────────────────────── */
-const JobCardSkeleton: React.FC = () => (
-  <div aria-busy="true" aria-label="Loading job" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5">
-    <div className="flex items-start gap-3">
-      <div className="skeleton h-11 w-11 rounded-xl shrink-0" />
-      <div className="flex-1 space-y-2">
-        <div className="skeleton h-4 w-2/3 rounded" />
-        <div className="skeleton h-3 w-1/2 rounded" />
-      </div>
-      <div className="skeleton h-6 w-16 rounded-full shrink-0" />
-    </div>
-    <div className="space-y-2">
-      <div className="skeleton h-3 w-full rounded" />
-      <div className="skeleton h-3 w-4/5 rounded" />
-      <div className="skeleton h-3 w-3/4 rounded" />
-    </div>
-    <div className="flex items-center justify-between pt-2 border-t border-border/50">
-      <div className="skeleton h-5 w-20 rounded-full" />
-      <div className="skeleton h-3 w-16 rounded" />
-    </div>
-  </div>
-);
-
-/* ─── Auto-rotating, image-free job orbit ─────────────────────────────────── */
-const RotatingJobShowcase: React.FC<{ jobs: FeaturedJob[] }> = ({ jobs }) => {
+/* ─── Job orbit (drag, arrows, pause) ─────────────────────────────────────── */
+const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
   const reduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [manualPause, setManualPause] = useState(false);
+  const [hoverPause, setHoverPause] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const dragStartRef = useRef<number | null>(null);
   const didDragRef = useRef(false);
-  const isPaused = manualPause || dragging || Boolean(reduceMotion);
-
-  useEffect(() => {
-    if (activeIndex >= jobs.length) setActiveIndex(0);
-  }, [activeIndex, jobs.length]);
+  const isPaused = manualPause || hoverPause || dragging || Boolean(reduceMotion);
 
   useEffect(() => {
     if (isPaused || jobs.length < 2) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex(current => (current + 1) % jobs.length);
-    }, 3200);
+    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % jobs.length), 4000);
     return () => window.clearInterval(timer);
   }, [isPaused, jobs.length]);
 
-  const step = (direction: number) => {
-    setActiveIndex(current => (current + direction + jobs.length) % jobs.length);
-  };
+  const step = (direction: number) => setActiveIndex((current) => (current + direction + jobs.length) % jobs.length);
 
   const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || (event.target as HTMLElement).closest(".rotating-job-arrow, .rotating-job-controls")) return;
     dragStartRef.current = event.clientX;
     didDragRef.current = false;
     setDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
-
   const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (dragStartRef.current === null) return;
     const distance = event.clientX - dragStartRef.current;
     if (Math.abs(distance) > 8) didDragRef.current = true;
     setDragX(Math.max(-180, Math.min(180, distance)));
   };
-
-  const finishDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
     if (dragStartRef.current === null) return;
     const distance = event.clientX - dragStartRef.current;
     dragStartRef.current = null;
     setDragging(false);
     setDragX(0);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    if (Math.abs(distance) > 55) {
-      didDragRef.current = true;
+    if (!cancelled && Math.abs(distance) > 55) {
       step(distance < 0 ? 1 : -1);
       window.setTimeout(() => { didDragRef.current = false; }, 0);
-    } else {
-      didDragRef.current = false;
-    }
-  };
-
-  const cancelDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    dragStartRef.current = null;
-    didDragRef.current = false;
-    setDragging(false);
-    setDragX(0);
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    } else didDragRef.current = false;
   };
 
   return (
-    <div className="rotating-jobs">
-      <div
-        className={`rotating-job-stage ${dragging ? "is-dragging" : ""}`}
-        aria-label="Featured job carousel. Drag horizontally to browse."
-        onPointerDown={startDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={finishDrag}
-        onPointerCancel={cancelDrag}
-      >
-        <div
-          className="rotating-job-orbit"
-          role="listbox"
-          aria-label="Priority jobs"
-          style={{ "--job-drag-angle": `${dragX * .08}deg` } as React.CSSProperties}
-        >
+    <div className="rotating-jobs" onMouseEnter={() => setHoverPause(true)} onMouseLeave={() => setHoverPause(false)}>
+      <div className={`rotating-job-stage ${dragging ? "is-dragging" : ""}`} aria-roledescription="carousel" aria-label="Example jobs. Drag sideways to browse."
+        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={(e) => endDrag(e)} onPointerCancel={(e) => endDrag(e, true)}>
+        <div className="rotating-job-orbit" style={{ "--job-drag-angle": `${dragX * 0.08}deg` } as React.CSSProperties}>
           {jobs.map((job, index) => {
             const forward = (index - activeIndex + jobs.length) % jobs.length;
             const offset = forward > jobs.length / 2 ? forward - jobs.length : forward;
@@ -324,62 +151,41 @@ const RotatingJobShowcase: React.FC<{ jobs: FeaturedJob[] }> = ({ jobs }) => {
             const SectorIcon = SECTOR_ICONS[job.sector] ?? Briefcase;
             const active = index === activeIndex;
             return (
-              <button
-                type="button"
-                key={job.id}
-                role="option"
-                aria-selected={active}
-                aria-hidden={depth > 2}
-                tabIndex={depth > 2 ? -1 : 0}
-                aria-label={`${job.title} at ${job.companyName}`}
-                onClick={() => { if (!didDragRef.current) setActiveIndex(index); }}
+              <button type="button" key={job.id} aria-hidden={depth > 2} tabIndex={depth > 2 ? -1 : 0}
+                aria-label={`${job.title}, ${job.employer}, ${job.state}. ${active ? "Open matching jobs" : "Show this job"}`}
+                onClick={() => {
+                  if (didDragRef.current) return;
+                  if (active) window.location.assign(app.jobs({ q: job.title }));
+                  else setActiveIndex(index);
+                }}
                 className={`rotating-job-card ${active ? "is-active" : ""} ${depth > 2 ? "is-outside" : ""}`}
                 style={{
                   "--job-offset": offset,
                   "--job-depth": depth,
-                  "--job-scale": Math.max(.68, 1 - depth * .12),
-                  "--job-opacity": Math.max(.18, 1 - depth * .25),
+                  "--job-scale": Math.max(0.68, 1 - depth * 0.12),
+                  "--job-opacity": Math.max(0.18, 1 - depth * 0.25),
                   "--job-angle": `${offset * 13}deg`,
                   "--job-counter-angle": `${offset * -4}deg`,
                   zIndex: jobs.length - depth,
-                } as React.CSSProperties}
-              >
+                } as React.CSSProperties}>
                 <span className="rotating-job-card-grid" aria-hidden="true" />
-                <span className="rotating-job-card-topline">
-                  <span>0{index + 1}</span>
-                  <span>{job.openings} roles</span>
-                </span>
+                <span className="rotating-job-card-topline"><span>{pad(index + 1)}</span><span>{job.openings} openings</span></span>
                 <span className="rotating-job-card-icon"><SectorIcon aria-hidden="true" /></span>
                 <span className="rotating-job-card-sector">{job.sector}</span>
                 <strong>{job.title}</strong>
-                <span className="rotating-job-card-company">{job.companyName}</span>
-                <span className="rotating-job-card-quickfacts">
-                  <span>{formatCurrency(job.salaryMin, job.currency)}–{formatCurrency(job.salaryMax, job.currency)}</span>
-                  <span>{job.experienceMin}–{job.experienceMax} yrs</span>
-                </span>
-                <span className="rotating-job-card-location"><MapPin aria-hidden="true" /> {job.state}</span>
+                <span className="rotating-job-card-company">{job.employer}</span>
+                <span className="rotating-job-card-quickfacts"><span>{salary(job)} / month</span><span>{job.experienceMin}–{job.experienceMax} yrs</span></span>
+                <span className="rotating-job-card-location"><MapPin aria-hidden="true" /> {job.location}, {job.state}</span>
               </button>
             );
           })}
         </div>
-
-        <button type="button" onClick={() => step(-1)} className="rotating-job-arrow is-prev" aria-label="Previous job">
-          <ChevronLeft aria-hidden="true" />
-        </button>
-        <button type="button" onClick={() => step(1)} className="rotating-job-arrow is-next" aria-label="Next job">
-          <ChevronRight aria-hidden="true" />
-        </button>
+        <button type="button" onClick={() => step(-1)} className="rotating-job-arrow is-prev" aria-label="Previous job"><ChevronLeft aria-hidden="true" /></button>
+        <button type="button" onClick={() => step(1)} className="rotating-job-arrow is-next" aria-label="Next job"><ChevronRight aria-hidden="true" /></button>
         <div className="rotating-job-controls">
-          <div className="rotating-job-progress" aria-hidden="true">
-            <span key={activeIndex} className={isPaused ? "is-paused" : ""} />
-          </div>
-          <span className="rotating-job-count">0{activeIndex + 1} / 0{jobs.length}</span>
-          <button
-            type="button"
-            onClick={() => setManualPause(current => !current)}
-            className="rotating-job-pause"
-            aria-label={manualPause ? "Resume automatic rotation" : "Pause automatic rotation"}
-          >
+          <div className="rotating-job-progress" aria-hidden="true"><span key={activeIndex} className={isPaused ? "is-paused" : ""} /></div>
+          <span className="rotating-job-count" aria-live="polite">{pad(activeIndex + 1)} / {pad(jobs.length)}</span>
+          <button type="button" onClick={() => setManualPause((current) => !current)} className="rotating-job-pause" aria-label={manualPause ? "Resume automatic rotation" : "Pause automatic rotation"}>
             {manualPause ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
           </button>
         </div>
@@ -388,729 +194,406 @@ const RotatingJobShowcase: React.FC<{ jobs: FeaturedJob[] }> = ({ jobs }) => {
   );
 };
 
-const HomeSectorDepthCard: React.FC<{
-  sector: typeof HOME_SECTORS[number];
-  index: number;
-  progress: MotionValue<number>;
-  active: boolean;
-  onSelect: () => void;
-}> = ({ sector, index, progress, active, onSelect }) => {
+/* ─── Sector gallery (scroll-driven depth) ────────────────────────────────── */
+const HomeSectorDepthCard: React.FC<{ sector: typeof HOME_SECTORS[number]; index: number; progress: MotionValue<number>; active: boolean; onSelect: () => void }> = ({ sector, index, progress, active, onSelect }) => {
   const Icon = SECTOR_ICONS[sector.key] ?? Briefcase;
-  const depth = useTransform(progress, value => index - value * (HOME_SECTORS.length - 1));
-  const z = useTransform(depth, value => -value * 540);
-  const x = useTransform(depth, value => (index % 2 ? 1 : -1) * Math.min(Math.max(value, 0), 4) * 28);
-  const y = useTransform(depth, value => value * 42);
-  const rotateY = useTransform(depth, value => (index % 2 ? -1 : 1) * Math.min(Math.max(value, 0), 4) * 3.5);
-  const opacity = useTransform(depth, value => value < 0 ? Math.max(0, 1 - Math.pow(Math.min(1, -value * 2), 4)) : Math.max(.05, 1 - value * .24));
-  const blur = useTransform(depth, value => `blur(${Math.max(0, value) * 1.05 + Math.max(0, -value) * 1.5}px)`);
+  const depth = useTransform(progress, (value) => index - value * (HOME_SECTORS.length - 1));
+  const z = useTransform(depth, (value) => -value * 540);
+  const x = useTransform(depth, (value) => (index % 2 ? 1 : -1) * Math.min(Math.max(value, 0), 4) * 28);
+  const y = useTransform(depth, (value) => value * 42);
+  const rotateY = useTransform(depth, (value) => (index % 2 ? -1 : 1) * Math.min(Math.max(value, 0), 4) * 3.5);
+  const opacity = useTransform(depth, (value) => (value < 0 ? Math.max(0, 1 - Math.pow(Math.min(1, -value * 2), 4)) : Math.max(0.05, 1 - value * 0.24)));
   const side = index % 2 === 0 ? "is-left" : "is-right";
-  const image = SECTOR_IMAGES[sector.key] ?? "/media/industrial-sectors-panorama.png";
-  return <motion.article aria-current={active?"true":undefined} className={`industry-depth-card ${side} ${active?"is-active":""}`} style={{x,y,z,rotateY,opacity,filter:blur,zIndex:active?20:HOME_SECTORS.length-index}}>
-    <button type="button" onClick={onSelect} aria-label={`View ${sector.label}`} className="industry-depth-visual">
-      <img src={image} alt="" loading="lazy" decoding="async" className="industry-depth-image"/>
-      <span className="audience-feature-overlay" aria-hidden="true"/><span className="industry-depth-scrim" aria-hidden="true"/>
-      <span className="industry-depth-number">0{index+1}</span>
-      <span className="industry-depth-caption"><Icon className="h-4 w-4"/><span><strong>{sector.label}</strong><small>{sector.jobCategories.length} trade paths</small></span></span>
-    </button>
-    <div className="industry-depth-meta" aria-hidden={!active}>
-      <span className="industry-depth-meta-index">Worksite 0{index+1}</span>
-      <h3>{sector.label}</h3>
-      <p>{sector.jobCategories.slice(0,3).join(" · ")}</p>
-      <div className="industry-depth-meta-stats"><span>{sector.jobCategories.length} trade paths</span><span>{sector.certifications.length} recognised credentials</span></div>
-      <Link tabIndex={active?0:-1} to={`/jobs?sector=${sector.key}`} className="industry-depth-meta-link">View opportunities <ArrowRight className="h-3.5 w-3.5"/></Link>
-    </div>
-  </motion.article>;
+  return (
+    <motion.article aria-current={active ? "true" : undefined} className={`industry-depth-card ${side} ${active ? "is-active" : ""}`}
+      style={{ x, y, z, rotateY, opacity, zIndex: active ? 20 : HOME_SECTORS.length - index }}>
+      <button type="button" onClick={onSelect} aria-label={`Show ${sector.label}`} className="industry-depth-visual">
+        <img {...photoSet(SECTOR_PHOTOS[sector.key], "(min-width: 1024px) 420px, 70vw")} alt="" loading="lazy" decoding="async" className="industry-depth-image" />
+        <span className="industry-depth-scrim" aria-hidden="true" />
+        <span className="industry-depth-number">{pad(index + 1)}</span>
+        <span className="industry-depth-caption"><Icon className="h-4 w-4" /><span><strong>{sector.label}</strong><small>{sector.jobCategories.length} trades</small></span></span>
+      </button>
+      <div className="industry-depth-meta" aria-hidden={!active}>
+        <span className="industry-depth-meta-index">Sector {pad(index + 1)}</span>
+        <h3>{sector.label}</h3>
+        <p>{sector.jobCategories.slice(0, 3).join(" · ")}</p>
+        <div className="industry-depth-meta-stats"><span>{sector.jobCategories.length} trades</span><span>{sector.certifications.length} certificates</span></div>
+        <a tabIndex={active ? 0 : -1} href={app.jobs({ sector: sector.key })} className="industry-depth-meta-link">See jobs <ArrowRight className="h-3.5 w-3.5" /></a>
+      </div>
+    </motion.article>
+  );
 };
 
 const HomeSectorDepthGallery: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [activeSector,setActiveSector] = useState(0);
-  const {scrollYProgress} = useScroll({target:sectionRef,offset:["start start","end end"]});
-  const smoothProgress = useSpring(scrollYProgress,{stiffness:90,damping:24,mass:.45});
+  const [activeSector, setActiveSector] = useState(0);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.45 });
   const reduceMotion = useReducedMotion();
   const progress = reduceMotion ? scrollYProgress : smoothProgress;
-  useMotionValueEvent(progress,"change",value=>setActiveSector(Math.min(HOME_SECTORS.length-1,Math.max(0,Math.round(value*(HOME_SECTORS.length-1))))));
+  useMotionValueEvent(progress, "change", (value) => {
+    const next = Math.min(HOME_SECTORS.length - 1, Math.max(0, Math.round(value * (HOME_SECTORS.length - 1))));
+    setActiveSector((current) => (current === next ? current : next));
+  });
   const mood = HOME_SECTOR_MOODS[activeSector];
-  const goToSector = (index:number) => {
-    const section=sectionRef.current;
-    if(!section)return;
-    const top=section.getBoundingClientRect().top+window.scrollY;
-    const travel=Math.max(1,section.offsetHeight-window.innerHeight);
-    window.scrollTo({top:top+travel*(index/(HOME_SECTORS.length-1)),behavior:"smooth"});
+  const goToSector = (index: number) => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+    scrollToY(top + travel * (index / (HOME_SECTORS.length - 1)));
   };
-  return <section ref={sectionRef} id="sectors" aria-labelledby="sectors-heading" className="industry-depth-section border-y border-white/[.07]">
-    <div className="industry-depth-sticky" style={{"--mood-bg":mood[0],"--mood-one":mood[1],"--mood-two":mood[2]} as React.CSSProperties}>
-      <div className="industry-depth-atmosphere" aria-hidden="true"><span/><span/></div><div className="industry-depth-noise" aria-hidden="true"/>
-      <div className="mx-auto h-full w-full max-w-[90rem] px-4 sm:px-6 lg:px-8 industry-depth-layout">
-        <div className="industry-depth-copy"><p className="audience-kicker"><Sparkles className="h-3.5 w-3.5"/>Six industrial sectors</p><h2 id="sectors-heading">Choose the worksite you know best</h2><p className="industry-depth-intro">Each sector has dedicated categories, certifications and site-specific requirements. Find your trade in seconds.</p><div className="industry-depth-chapter"><span>0{activeSector+1}</span><i/><span>06</span></div></div>
-        <div className="industry-depth-stage" aria-label="Scroll-driven worksite gallery"><div className="industry-depth-stack">{HOME_SECTORS.map((sector,index)=><HomeSectorDepthCard key={sector.key} sector={sector} index={index} progress={progress} active={index===activeSector} onSelect={()=>goToSector(index)}/>)}</div><div className="industry-depth-progress" role="navigation" aria-label="Worksite chapters">{HOME_SECTORS.map((sector,index)=><button key={sector.key} type="button" aria-label={`Go to ${sector.label}`} aria-current={index===activeSector?"step":undefined} onClick={()=>goToSector(index)}><span className={index===activeSector?"is-active":""}/></button>)}</div><span className="industry-depth-scroll-hint">Scroll to explore worksites <ArrowRight className="h-3 w-3 rotate-90"/></span></div>
-      </div>
-    </div>
-  </section>;
-};
-
-/* ─── Testimonial Carousel ────────────────────────────────────────────────── */
-const TestimonialCarousel: React.FC = () => {
-  const [idx, setIdx] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval>>();
-
-  const next = useCallback(() => setIdx(i => (i + 1) % TESTIMONIALS.length), []);
-  const prev = useCallback(() => setIdx(i => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length), []);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPreference = () => setAutoPlay(!media.matches);
-    syncPreference();
-    media.addEventListener("change", syncPreference);
-    return () => media.removeEventListener("change", syncPreference);
-  }, []);
-
-  useEffect(() => {
-    if (!autoPlay) return;
-    timerRef.current = setInterval(next, 7000);
-    return () => clearInterval(timerRef.current);
-  }, [autoPlay, next]);
-
-  const pause = () => clearInterval(timerRef.current);
-  const resume = () => {
-    clearInterval(timerRef.current);
-    if (autoPlay) timerRef.current = setInterval(next, 7000);
-  };
-
-  const t = TESTIMONIALS[idx];
   return (
-    <div
-      className="relative overflow-hidden"
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      onFocusCapture={pause}
-      onBlurCapture={resume}
-    >
-      <div className="relative min-h-[220px] overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#101319] p-6 sm:p-8">
-
-        {t.isPlaceholder ? (
-          <span className="mb-4 inline-flex rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-text-muted">
-            Illustrative journey
-          </span>
-        ) : (
-          <div role="img" aria-label={`${t.rating} out of 5 stars`} className="mb-4 flex items-center gap-0.5">
-            {[...Array(t.rating)].map((_, i) => (
-              <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-            ))}
+    <section ref={sectionRef} id="sectors" aria-labelledby="sectors-heading" className="industry-depth-section border-y border-white/[.07]">
+      <div className="industry-depth-sticky" style={{ "--mood-bg": mood[0], "--mood-one": mood[1], "--mood-two": mood[2] } as React.CSSProperties}>
+        <div className="industry-depth-atmosphere" aria-hidden="true"><span /><span /></div>
+        <div className="site-container industry-depth-layout">
+          <div className="industry-depth-copy">
+            <p className="audience-kicker"><Factory className="h-3.5 w-3.5" />Six industrial sectors</p>
+            <h2 id="sectors-heading">Choose the worksite you know best</h2>
+            <p className="industry-depth-intro">Each sector has its own trades and certificates. Find yours in seconds.</p>
+            <div className="industry-depth-chapter"><span>{pad(activeSector + 1)}</span><i /><span>{pad(HOME_SECTORS.length)}</span></div>
           </div>
-        )}
-
-        <blockquote className="relative text-base leading-relaxed text-text-secondary">
-          {t.isPlaceholder ? t.text : `“${t.text}”`}
-        </blockquote>
-
-        <footer className="mt-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-sm font-bold text-primary" aria-hidden="true">
-            {(t.isPlaceholder ? t.role : t.name)[0]}
+          <div className="industry-depth-stage" aria-label="Sector gallery. Scroll to move through sectors.">
+            <div className="industry-depth-stack">
+              {HOME_SECTORS.map((sector, index) => <HomeSectorDepthCard key={sector.key} sector={sector} index={index} progress={progress} active={index === activeSector} onSelect={() => goToSector(index)} />)}
+            </div>
+            <div className="industry-depth-progress" role="navigation" aria-label="Sectors">
+              {HOME_SECTORS.map((sector, index) => (
+                <button key={sector.key} type="button" aria-label={`Go to ${sector.label}`} aria-current={index === activeSector ? "step" : undefined} onClick={() => goToSector(index)}>
+                  <span className={index === activeSector ? "is-active" : ""} />
+                </button>
+              ))}
+            </div>
+            <span className="industry-depth-scroll-hint">Scroll to see each sector <ArrowRight className="h-3 w-3 rotate-90" /></span>
           </div>
-          <div>
-            <cite className="not-italic text-xs font-bold text-text-primary">
-              {t.isPlaceholder ? `${t.role} pathway` : t.name}
-            </cite>
-            <p className="text-[11px] text-text-muted">
-              {t.isPlaceholder ? `Example scenario · ${t.sector}` : `${t.role} · ${t.sector}`}
-            </p>
-          </div>
-        </footer>
-      </div>
-
-      {/* Controls */}
-      <div className="mt-4 flex items-center justify-between">
-        <div className="flex items-center gap-0.5">
-          {TESTIMONIALS.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setIdx(i)}
-              aria-label={`Testimonial ${i + 1}`}
-              className="group grid h-9 w-9 place-items-center rounded-full focus-ring"
-            >
-              <span className={`block rounded-full transition-all duration-300 ${i === idx ? "h-2 w-6 bg-primary" : "h-2 w-2 bg-border group-hover:bg-text-muted"}`} />
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={prev} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-elevated text-text-muted transition hover:text-text-primary focus-ring" aria-label="Previous testimonial">
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={next} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-elevated text-text-muted transition hover:text-text-primary focus-ring" aria-label="Next testimonial">
-            <ChevronRight className="h-4 w-4" />
-          </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
-/* ══════════════════════════════════════════════════════════════════════════════
-   LANDING PAGE
-══════════════════════════════════════════════════════════════════════════════ */
+/* ─── Recent searches (stored on this device only) ───────────────────────── */
+const RECENT_KEY = "il-recent-searches";
+const readRecent = (): string[] => {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string").slice(0, 5) : [];
+  } catch { return []; }
+};
+
+const FACTS = [
+  { label: "Industrial sectors", value: "6", icon: Factory },
+  { label: "Hiring regions", value: "3", icon: Globe },
+  { label: "Fees for workers", value: "₹0", icon: WalletCards },
+  { label: "Profile for every job", value: "1", icon: UserRound },
+];
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PAGE
+══════════════════════════════════════════════════════════════════════════ */
 export const LandingPage: React.FC = () => {
-  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
-  const [featuredJobs, setFeaturedJobs] = useState<FeaturedJob[]>([]);
-  const [usingPreviewJobs, setUsingPreviewJobs] = useState(false);
-  const [jobsLoading, setJobsLoading] = useState(true);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [heroContentRevealed, setHeroContentRevealed] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)").matches
-  );
+  const [zoomEnabled, setZoomEnabled] = useState(false);
   const statsRef = useRef<HTMLElement>(null);
   const [statsVisible, setStatsVisible] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
-  const heroContentRef = useRef<HTMLDivElement>(null);
   const heroZoomRef = useRef<HTMLDivElement>(null);
-  const reduceHeroMotion = useReducedMotion();
-  const { scrollYProgress: heroZoomProgress } = useScroll({
-    target: heroZoomRef,
-    offset: ["start start", "end end"],
-  });
-  const heroSmoothProgress = useSpring(heroZoomProgress, { stiffness: 130, damping: 28, mass: .22 });
-  const heroForegroundScale = useTransform(heroSmoothProgress, [0, .5], [1, 2]);
-  const heroForegroundZ = useTransform(heroSmoothProgress, [0, .5], [0, 350]);
-  const heroContentOpacity = useTransform(heroSmoothProgress, [.58, .68], [0, 1]);
-  const heroContentY = useTransform(heroSmoothProgress, [.58, .68], [22, 0]);
+  const reduceMotion = useReducedMotion();
 
-  useMotionValueEvent(heroSmoothProgress, "change", latest => {
-    const revealed = latest >= .6;
-    setHeroContentRevealed(current => current === revealed ? current : revealed);
-  });
-
+  /* The zoom (and the globe video under it) only runs on larger screens. */
   useEffect(() => {
-    if (heroContentRef.current) heroContentRef.current.inert = !heroContentRevealed;
-  }, [heroContentRevealed]);
-
-  const loadFeatured = useCallback(async () => {
-    try {
-      const data = await getJobsList({});
-      const sorted = [...(data.jobs as Job[])]
-        .sort((a, b) => b.openings - a.openings)
-        .slice(0, 6);
-      if (sorted.length > 0) {
-        setFeaturedJobs(sorted);
-        setUsingPreviewJobs(false);
-      } else {
-        setFeaturedJobs(FEATURED_JOB_FALLBACK);
-        setUsingPreviewJobs(true);
-      }
-    } catch {
-      setFeaturedJobs(FEATURED_JOB_FALLBACK);
-      setUsingPreviewJobs(true);
-    }
-    finally { setJobsLoading(false); }
+    const media = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const sync = () => setZoomEnabled(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => { loadFeatured(); }, [loadFeatured]);
+  const { scrollYProgress: heroZoomProgress } = useScroll({ target: heroZoomRef, offset: ["start start", "end end"] });
+  const heroProgress = useSpring(heroZoomProgress, { stiffness: 130, damping: 28, mass: 0.22 });
+  const foregroundScale = useTransform(heroProgress, [0, 0.75], [1, 1.6]);
+  const foregroundOpacity = useTransform(heroProgress, [0.15, 0.75], [1, 0]);
 
-  useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem("il-recent-searches") || "[]");
-    setRecentSearches(stored.slice(0, 5));
-  }, []);
+  useEffect(() => { setRecentSearches(readRecent()); }, []);
 
-  /* Stats counter trigger */
   useEffect(() => {
     const el = statsRef.current;
     if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setStatsVisible(true); obs.disconnect(); } },
-      { threshold: 0.2 }
-    );
+    const obs = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setStatsVisible(true); obs.disconnect(); } }, { threshold: 0.3 });
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
-  /* Scroll reveal for all sections */
+  /* Fade sections in once as they enter. */
   useEffect(() => {
-    const revealEls = document.querySelectorAll(
-      ".scroll-reveal, .scroll-reveal-left, .scroll-reveal-right, .scroll-reveal-scale"
-    );
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("revealed");
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08 }
-    );
-    revealEls.forEach(el => obs.observe(el));
+    const els = document.querySelectorAll(".scroll-reveal, .scroll-reveal-left, .scroll-reveal-right");
+    const obs = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add("revealed"); obs.unobserve(entry.target); }
+    }), { threshold: 0.08 });
+    els.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
-  }, [jobsLoading]);
-
-  useEffect(() => {
-    const handle = (event: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) setSearchFocused(false);
-    };
-    document.addEventListener("mousedown", handle);
-    return () => document.removeEventListener("mousedown", handle);
   }, []);
 
-  const totalOpenings = useMemo(
-    () => featuredJobs.reduce((s, j) => s + j.openings, 0),
-    [featuredJobs]
-  );
+  useEffect(() => {
+    if (!searchFocused) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !searchRef.current?.contains(event.target as Node)) setSearchFocused(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+  }, [searchFocused]);
 
-  const platformStats = useMemo(() => [
-    { label: usingPreviewJobs ? "Preview openings" : "Featured openings", value: totalOpenings > 0 ? `${totalOpenings}+` : "—" },
-    { label: "Industrial sectors", value: "6" },
-    { label: "Hiring markets", value: "3" },
-    { label: "States covered", value: "28" },
-  ], [totalOpenings, usingPreviewJobs]);
+  const goSearch = (query: string, location = "") => {
+    if (query) {
+      const updated = [query, ...recentSearches.filter((item) => item !== query)].slice(0, 5);
+      setRecentSearches(updated);
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(updated)); } catch { /* storage blocked */ }
+    }
+    window.location.assign(app.jobs({ q: query || undefined, loc: location || undefined }));
+  };
 
   const handleSearch = (event: React.FormEvent) => {
     event.preventDefault();
-    const query = searchQuery.trim();
-    if (query) {
-      const updated = [query, ...recentSearches.filter(item => item !== query)].slice(0, 5);
-      setRecentSearches(updated);
-      localStorage.setItem("il-recent-searches", JSON.stringify(updated));
-    }
-    const params = new URLSearchParams();
-    if (query) params.set("q", query);
-    if (locationQuery.trim()) params.set("loc", locationQuery.trim());
-    navigate(`/jobs?${params.toString()}`);
+    goSearch(searchQuery.trim(), locationQuery.trim());
   };
-
-  const handleTagClick = (query: string) => navigate(`/jobs?q=${encodeURIComponent(query)}`);
-
-  // Stat icon/color config
-  const STAT_CONFIG = [
-    { icon: Briefcase, color: "text-primary", bg: "bg-primary/10 border-primary/20" },
-    { icon: Building, color: "text-amber-400", bg: "bg-amber-400/10 border-amber-400/20" },
-    { icon: Users, color: "text-emerald-400", bg: "bg-emerald-400/10 border-emerald-400/20" },
-    { icon: Globe, color: "text-violet-400", bg: "bg-violet-400/10 border-violet-400/20" },
-  ];
 
   return (
     <div className="premium-landing flex flex-col overflow-x-clip bg-background text-text-primary">
-
-      {/* ════════════════════════════════════════════════════════════════════
-          HERO — exact GreenSock two-layer image zoom
-      ════════════════════════════════════════════════════════════════════ */}
-      <div ref={heroZoomRef} className="home-zoom-hero-shell">
+      {/* ═══ HERO: worksite photo zooms away into the globe ═══ */}
+      <div ref={heroZoomRef} className={`home-zoom-hero-shell ${zoomEnabled ? "is-zooming" : ""}`}>
         <div className="home-zoom-hero-sticky">
-          <div className="home-zoom-hero-globe" aria-hidden="true">
-            <video
-              autoPlay={!reduceHeroMotion}
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster="/media/industrial-hero-poster.png"
-            >
-              <source src="/media/homepage/world_globe.mp4" type="video/mp4" />
-            </video>
-          </div>
+          {zoomEnabled && (
+            <div className="home-zoom-hero-globe" aria-hidden="true">
+              <video autoPlay muted loop playsInline preload="metadata" poster="/media/video/globe-poster.jpg">
+                <source src="/media/video/globe.mp4" type="video/mp4" />
+              </video>
+            </div>
+          )}
 
-          <motion.div
-            aria-hidden="true"
-            className="home-zoom-hero-foreground"
-            style={{
-              scale: reduceHeroMotion ? 1 : heroForegroundScale,
-              z: reduceHeroMotion ? 0 : heroForegroundZ,
-            }}
-          >
-            <img
-              src="/media/homepage/scroll-zoom-foreground.webp"
-              alt=""
-              decoding="async"
-            />
+          <motion.div aria-hidden="true" className="home-zoom-hero-foreground"
+            style={zoomEnabled && !reduceMotion ? { scale: foregroundScale, opacity: foregroundOpacity } : undefined}>
+            <img {...photoSet("hero-worker", "100vw")} alt="" decoding="async" />
           </motion.div>
 
-          <motion.div
-              ref={heroContentRef}
-              aria-hidden={!heroContentRevealed}
-              className={`home-zoom-hero-content ${heroContentRevealed ? "is-interactive" : ""}`}
-              style={{ opacity: reduceHeroMotion ? 1 : heroContentOpacity, y: reduceHeroMotion ? 0 : heroContentY }}
-          >
-              <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pb-20 pt-24 sm:px-6 lg:px-8 xl:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="max-w-[800px]">
-                  <div className="mb-6 flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-white/80 backdrop-blur-md">
-                      <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      Verified industrial hiring network
-                    </span>
-                    <span className="text-[11px] font-semibold text-white/50">Odisha · India · Global</span>
-                  </div>
+          <div className="home-zoom-hero-content">
+            <div className="site-container grid w-full items-center gap-12 pb-16 pt-24 xl:grid-cols-[minmax(0,1fr)_360px]">
+              <div className="max-w-[760px]">
+                <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-semibold text-white/85 backdrop-blur-md">
+                  <BadgeCheck className="h-3.5 w-3.5 text-primary-light" aria-hidden="true" />
+                  Industrial jobs for skilled workers
+                </p>
 
-                  <h1 className="max-w-[760px] text-[clamp(2.8rem,7vw,5.4rem)] font-black leading-[0.98] tracking-[-0.055em] text-white">
-                    Find work that
-                    <span className="block text-gradient-animate">respects your skill.</span>
-                  </h1>
+                <h1 className="hero-title max-w-[720px] text-white">
+                  Find work that <span className="block text-primary-light">respects your skill.</span>
+                </h1>
 
-                  <p className="mt-6 max-w-xl text-base leading-7 text-white/68 sm:text-lg">
-                    Search verified industrial roles by trade, certificate and location. Apply directly,
-                    track every stage, and move your career forward without a middleman.
-                  </p>
+                <p className="mt-6 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
+                  Search industrial jobs by trade, certificate and location. Apply directly, follow every step, and grow your career without a middleman.
+                </p>
 
-                  <div ref={searchRef} className="relative mt-9">
-                    <form
-                      onSubmit={handleSearch}
-                      aria-label="Job search"
-                      className="relative rounded-[22px] border border-white/12 bg-[#0b0e14]/88 p-2.5 shadow-[0_28px_70px_rgba(0,0,0,0.46)] backdrop-blur-2xl transition focus-within:border-cyan-400/35"
-                    >
-                      <div className="flex items-center justify-between px-2.5 pb-2 pt-1">
-                        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300">
-                          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Precision search
-                        </span>
-                        <span className="hidden text-[10px] text-white/38 sm:inline">Trade · certification · location</span>
+                <div ref={searchRef} className="relative mt-8">
+                  <form onSubmit={handleSearch} role="search" aria-label="Job search"
+                    className="relative rounded-[20px] border border-white/12 bg-[#0b0e14]/90 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition focus-within:border-primary/50">
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <div className="relative flex-1">
+                        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" aria-hidden="true" />
+                        <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onFocus={() => setSearchFocused(true)}
+                          placeholder="Trade or certificate, e.g. Welder" aria-label="Trade or certificate" enterKeyHint="search"
+                          className="h-[52px] w-full rounded-xl bg-white/[0.04] pl-11 pr-4 text-base text-white outline-none placeholder:text-white/45" />
                       </div>
-                      <div className="flex flex-col gap-2 sm:flex-row">
-                        <div className="relative flex-1">
-                          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" aria-hidden="true" />
-                          <input
-                            type="search"
-                            value={searchQuery}
-                            onChange={event => setSearchQuery(event.target.value)}
-                            onFocus={() => setSearchFocused(true)}
-                            placeholder='Trade or certificate — “Welder”, “STCW”, “DGMS”'
-                            aria-label="Job title or skill"
-                            className="h-[52px] w-full rounded-xl bg-white/[0.035] pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/30"
-                          />
-                        </div>
-                        <div className="hidden w-px self-stretch bg-white/8 sm:block" aria-hidden="true" />
-                        <div className="relative sm:w-48">
-                          <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" aria-hidden="true" />
-                          <input
-                            type="text"
-                            value={locationQuery}
-                            onChange={event => setLocationQuery(event.target.value)}
-                            placeholder="District or state"
-                            aria-label="Location"
-                            className="h-[52px] w-full rounded-xl bg-white/[0.035] pl-10 pr-4 text-sm text-white outline-none placeholder:text-white/30"
-                          />
-                        </div>
-                        <button type="submit" className="flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-7 text-sm font-extrabold text-[#080b10] transition hover:bg-cyan-50 focus-ring">
-                          <Search className="h-4 w-4" aria-hidden="true" /> Search Jobs
-                        </button>
+                      <div className="relative sm:w-48">
+                        <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" aria-hidden="true" />
+                        <input type="text" value={locationQuery} onChange={(event) => setLocationQuery(event.target.value)} placeholder="District or state" aria-label="Location"
+                          className="h-[52px] w-full rounded-xl bg-white/[0.04] pl-10 pr-4 text-base text-white outline-none placeholder:text-white/45" />
                       </div>
-
-                      {searchFocused && (
-                        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-white/8 bg-[#0b0e14]/95 shadow-elevated backdrop-blur-2xl">
-                          {recentSearches.length > 0 && (
-                            <div className="border-b border-white/6 p-3">
-                              <p className="mb-2 px-2 py-1 text-[11px] font-semibold text-text-muted">Recent searches</p>
-                              {recentSearches.map(query => (
-                                <button key={query} type="button" onClick={() => { setSearchQuery(query); setSearchFocused(false); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-text-secondary transition hover:bg-white/5 hover:text-white">
-                                  <Clock3 className="h-3.5 w-3.5 text-text-muted" /> {query}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                          <div className="p-3">
-                            <p className="mb-2 px-2 py-1 text-[11px] font-semibold text-text-muted">Trending now</p>
-                            <div className="flex flex-wrap gap-2 px-2">
-                              {POPULAR_TAGS.map(tag => (
-                                <button key={tag.query} type="button" onClick={() => { setSearchQuery(tag.query); setSearchFocused(false); }} className="flex items-center gap-1 rounded-full border border-white/8 bg-white/4 px-3 py-1 text-[11px] font-semibold text-text-muted transition hover:border-cyan-400/30 hover:text-cyan-300">
-                                  <TrendingUp className="h-3 w-3" /> {tag.label}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </form>
-
-                    <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                      <span className="text-[11px] font-medium text-white/42">Popular skills</span>
-                      {POPULAR_TAGS.map(tag => (
-                        <button key={tag.query} type="button" onClick={() => handleTagClick(tag.query)} className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-[11px] font-medium text-white/62 transition hover:border-cyan-300/30 hover:text-white focus-ring">
-                          {tag.label}
-                        </button>
-                      ))}
+                      <button type="submit" className="flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-7 text-base font-bold text-white transition-colors hover:bg-primary-hover focus-ring">
+                        <Search className="h-4 w-4" aria-hidden="true" /> Search jobs
+                      </button>
                     </div>
-                  </div>
 
-                  <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                    {[
-                      { icon: Shield, text: "GST-verified employers" },
-                      { icon: BadgeCheck, text: "Skill-based matching" },
-                      { icon: Globe, text: "Odisha · India · Global" },
-                    ].map(({ icon: Icon, text }) => (
-                      <div key={text} className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-                        <span className="text-xs font-medium text-white/62">{text}</span>
+                    {searchFocused && recentSearches.length > 0 && (
+                      <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0e14] p-2 shadow-elevated">
+                        <p className="px-3 py-1.5 text-xs font-semibold text-text-secondary">Recent searches</p>
+                        {recentSearches.map((query) => (
+                          <button key={query} type="button" onClick={() => { setSearchQuery(query); setSearchFocused(false); }}
+                            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-white/80 transition-colors hover:bg-white/5 hover:text-white">
+                            <Clock3 className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" /> {query}
+                          </button>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    )}
+                  </form>
 
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    <Link to="/register/employee" className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-cyan-500 focus-ring">
-                      Build your worker profile <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                    <Link to="/register/employer" className="inline-flex items-center gap-2 rounded-xl border border-white/14 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/[0.08] hover:text-white focus-ring">
-                      Hiring? Post a role <Building className="h-4 w-4" aria-hidden="true" />
-                    </Link>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className="mr-1 text-sm text-white/70">Popular:</span>
+                    {POPULAR_TAGS.map((tag) => (
+                      <button key={tag.query} type="button" onClick={() => goSearch(tag.query)}
+                        className="rounded-full border border-white/15 bg-black/25 px-3.5 py-1.5 text-sm font-medium text-white/80 transition-colors hover:border-white/30 hover:text-white focus-ring">
+                        {tag.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <aside className="hidden xl:block" aria-label="Featured hiring snapshot">
-                  <div className="rounded-[26px] border border-white/12 bg-[#0b0e14]/78 p-3 shadow-[0_28px_80px_rgba(0,0,0,.4)] backdrop-blur-2xl">
-                    <div className="flex items-center justify-between px-2 pb-3 pt-1">
-                      <div><p className="text-xs font-semibold text-white">{usingPreviewJobs ? "Role preview" : "Hiring now"}</p><p className="mt-0.5 text-[10px] text-white/42">Verified priority openings</p></div>
-                      <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-semibold text-emerald-300">{usingPreviewJobs ? "Preview" : "Live"}</span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {featuredJobs.slice(0, 3).map(job => (
-                        <Link key={job.id} to={`/jobs/${job.id}`} className="group flex items-center gap-3 rounded-2xl border border-transparent bg-white/[0.035] p-3 transition hover:border-white/10 hover:bg-white/[0.07]">
-                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-xs font-bold text-white/70">{job.companyName.slice(0,2).toUpperCase()}</div>
-                          <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-white/88">{job.title}</p><p className="mt-0.5 truncate text-[10px] text-white/40">{job.companyName} · {job.location}</p></div>
-                          <ChevronRight className="h-4 w-4 text-white/25 transition group-hover:translate-x-0.5 group-hover:text-white" />
-                        </Link>
-                      ))}
-                    </div>
-                    <Link to="/jobs" className="mt-2 flex items-center justify-between rounded-2xl px-3 py-2.5 text-[11px] font-semibold text-cyan-300 transition hover:bg-cyan-400/8">Explore all verified roles <ArrowRight className="h-3.5 w-3.5" /></Link>
-                  </div>
-                </aside>
+                <ul role="list" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/80">
+                  <li className="flex items-center gap-2"><WalletCards className="h-4 w-4 text-primary-light" aria-hidden="true" />Free for workers</li>
+                  <li className="flex items-center gap-2"><BadgeCheck className="h-4 w-4 text-primary-light" aria-hidden="true" />Employers approved before posting</li>
+                  <li className="flex items-center gap-2"><Globe className="h-4 w-4 text-primary-light" aria-hidden="true" />Odisha · India · Global</li>
+                </ul>
+
+                <a href={app.employerSignUp()} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-amber-300 focus-ring">
+                  Hiring? Post a job <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
               </div>
-          </motion.div>
+
+              <aside className="hidden xl:block" aria-label="Example jobs">
+                <div className="rounded-[24px] border border-white/12 bg-[#0b0e14]/85 p-3 shadow-[0_24px_70px_rgba(0,0,0,.4)] backdrop-blur-xl">
+                  <div className="flex items-center justify-between px-2 pb-3 pt-1">
+                    <div>
+                      <p className="text-sm font-semibold text-white">Jobs like these</p>
+                      <p className="mt-0.5 text-xs text-white/65">Example roles across six sectors</p>
+                    </div>
+                    <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-white/75">Examples</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {EXAMPLE_JOBS.slice(0, 3).map((job) => {
+                      const Icon = SECTOR_ICONS[job.sector];
+                      return (
+                        <a key={job.id} href={app.jobs({ q: job.title })} className="group flex items-center gap-3 rounded-2xl border border-transparent bg-white/[0.04] p-3 transition-colors hover:border-white/10 hover:bg-white/[0.07]">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary-light"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-white">{job.title}</span>
+                            <span className="mt-0.5 block truncate text-xs text-white/65">{job.location}, {job.state} · {salary(job)}</span>
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-white" aria-hidden="true" />
+                        </a>
+                      );
+                    })}
+                  </div>
+                  <a href={app.jobs()} className="mt-2 flex items-center justify-between rounded-2xl px-3 py-2.5 text-sm font-semibold text-primary-light transition-colors hover:bg-primary/10">
+                    See all live jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </aside>
+            </div>
+          </div>
         </div>
       </div>
-      {/* ════════════════════════════════════════════════════════════════════
-          STATS — animated counters
-      ════════════════════════════════════════════════════════════════════ */}
-      <section
-        ref={statsRef as React.RefObject<HTMLElement>}
-        aria-label="Platform statistics"
-        className="border-y border-white/[0.07] bg-[#0c0f14]"
-      >
-        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-8 lg:px-8">
+
+      {/* ═══ FACTS ═══ */}
+      <section ref={statsRef} aria-label="IndustriaLink at a glance" className="border-y border-white/[0.07] bg-[#0c0f14]">
+        <div className="site-container py-7 sm:py-8">
           <dl className="grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-4 md:gap-y-0">
-            {platformStats.map((stat, i) => (
-              <StatCard
-                key={stat.label}
-                label={stat.label}
-                value={stat.value}
-                icon={STAT_CONFIG[i].icon}
-                color={STAT_CONFIG[i].color}
-                bg={STAT_CONFIG[i].bg}
-                triggered={statsVisible}
-              />
-            ))}
+            {FACTS.map((fact) => <StatCard key={fact.label} {...fact} triggered={statsVisible} />)}
           </dl>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════════════════
-          SECTORS — scroll-driven depth gallery
-      ════════════════════════════════════════════════════════════════════ */}
       <HomeSectorDepthGallery />
 
-      {/* ════════════════════════════════════════════════════════════════════
-          FEATURED JOBS — interactive auto-rotating orbit
-      ════════════════════════════════════════════════════════════════════ */}
-      <section
-        aria-labelledby="featured-jobs-heading"
-        className="priority-jobs-section border-y border-white/[0.055] py-10 sm:py-12"
-        id="featured-jobs"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* ═══ EXAMPLE JOBS ═══ */}
+      <section aria-labelledby="featured-jobs-heading" className="priority-jobs-section border-y border-white/[0.055] py-14 sm:py-16" id="featured-jobs">
+        <div className="site-container">
           <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between scroll-reveal">
             <div>
-              <span className="eyebrow border-amber-400/25 bg-amber-400/8 text-amber-400">
-                <Star className="h-3.5 w-3.5" aria-hidden="true" />
-                Featured Openings
-              </span>
-              <h2
-                id="featured-jobs-heading"
-                className="mt-4 text-3xl font-bold tracking-[-0.035em] text-text-primary sm:text-4xl"
-              >
-                Priority jobs hiring now
-              </h2>
-              <p className="mt-1.5 text-sm text-text-secondary">
-                {usingPreviewJobs
-                  ? "Representative roles from the platform demo dataset across all six sectors"
-                  : `${totalOpenings > 0 ? `${totalOpenings}+ openings` : "Hundreds of openings"} across verified industrial employers`}
-              </p>
+              <span className="eyebrow border-primary/25 bg-primary/10 text-primary-light"><Briefcase className="h-3.5 w-3.5" aria-hidden="true" />Example jobs</span>
+              <h2 id="featured-jobs-heading" className="section-title mt-4">The kind of work you’ll find</h2>
+              <p className="mt-2 text-base text-text-secondary">Example roles from all six sectors. Live openings are in the app.</p>
             </div>
-            <Link
-              to="/jobs"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded text-sm font-semibold text-primary hover:underline focus-ring"
-            >
-              View all openings <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <a href={app.jobs()} className="inline-flex shrink-0 items-center gap-1.5 rounded text-sm font-semibold text-primary-light hover:underline focus-ring">
+              See live jobs <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </header>
-
-          {jobsLoading ? (
-            <ul role="list" aria-label="Loading featured jobs" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {[...Array(6)].map((_, i) => (
-                <li key={i}><JobCardSkeleton /></li>
-              ))}
-            </ul>
-          ) : featuredJobs.length > 0 ? (
-            <RotatingJobShowcase jobs={featuredJobs} />
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-20 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-elevated">
-                <Briefcase className="h-8 w-8 text-text-muted" aria-hidden="true" />
-              </div>
-              <p className="mt-4 text-sm font-bold text-text-secondary">No jobs right now</p>
-              <p className="mt-1 text-xs text-text-muted">Check back soon for new listings.</p>
-            </div>
-          )}
-
-          <div className="mt-6 text-center scroll-reveal">
-            <Link
-              to="/jobs"
-              className="btn-secondary focus-ring inline-flex"
-            >
-              See all jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+          <RotatingJobShowcase jobs={EXAMPLE_JOBS} />
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════════════════
-          HOW IT WORKS — timeline
-      ════════════════════════════════════════════════════════════════════ */}
-      <section aria-labelledby="how-it-works-heading" className="bg-background py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* ═══ HOW IT WORKS ═══ */}
+      <section aria-labelledby="how-it-works-heading" className="bg-background py-20 sm:py-24">
+        <div className="site-container">
           <header className="mb-12 max-w-2xl scroll-reveal">
-            <span className="eyebrow border-emerald-400/25 bg-emerald-400/8 text-emerald-400">
-              Simple process
-            </span>
-            <h2
-              id="how-it-works-heading"
-              className="mt-4 text-3xl font-bold tracking-[-0.035em] text-text-primary sm:text-4xl"
-            >
-              Get hired in 3 steps
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
-              Designed for workers at the site gate — fast registration, targeted search, one-tap apply.
-            </p>
+            <span className="eyebrow border-primary/25 bg-primary/10 text-primary-light">How it works</span>
+            <h2 id="how-it-works-heading" className="section-title mt-4">Get hired in 3 steps</h2>
+            <p className="mt-3 max-w-xl text-base leading-7 text-text-secondary">Made for workers on a phone: quick sign-up, focused search, one-tap apply.</p>
           </header>
 
-          <ol role="list" className="grid overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#101319] lg:grid-cols-3">
-            {HOW_IT_WORKS_STEPS.map((step, i) => (
-              <li
-                key={step.step}
-                className={`relative flex flex-col gap-5 overflow-hidden border-b border-white/[0.08] p-7 transition hover:bg-white/[0.025] last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0 scroll-reveal delay-${(i + 1) * 150}`}
-              >
-                {/* Large decorative number */}
-                <span
-                  aria-hidden="true"
-                  className="absolute -right-2 -top-4 select-none text-[96px] font-bold leading-none text-white/[0.035] tabular-nums"
-                >
-                  {step.step}
-                </span>
-
-                <div className={`relative flex h-14 w-14 items-center justify-center rounded-2xl border ${step.bgClass}`}>
-                  {i === 0 && <BadgeCheck className={`h-7 w-7 ${step.colorClass}`} aria-hidden="true" />}
-                  {i === 1 && <Search className={`h-7 w-7 ${step.colorClass}`} aria-hidden="true" />}
-                  {i === 2 && <CheckCircle2 className={`h-7 w-7 ${step.colorClass}`} aria-hidden="true" />}
-                </div>
-
-                <div className="relative">
-                  <span className="text-[11px] font-semibold text-text-muted">
-                    Step {step.step}
-                  </span>
-                  <h3 className="mt-2 text-lg font-bold text-text-primary">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">{step.desc}</p>
-                </div>
-              </li>
-            ))}
+          <ol role="list" className="grid overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#101319] lg:grid-cols-3">
+            {HOW_IT_WORKS_STEPS.map((step, i) => {
+              const Icon = [UserRound, Search, CheckCircle2][i];
+              return (
+                <li key={step.step} className="scroll-reveal relative flex flex-col gap-5 overflow-hidden border-b border-white/[0.08] p-7 last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0" style={{ transitionDelay: `${i * 120}ms` }}>
+                  <span aria-hidden="true" className="absolute -right-2 -top-4 select-none text-[96px] font-bold leading-none tabular-nums text-white/[0.04]">{step.step}</span>
+                  <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10">
+                    <Icon className="h-7 w-7 text-primary-light" aria-hidden="true" />
+                  </div>
+                  <div className="relative">
+                    <span className="text-sm font-semibold text-text-secondary">Step {step.step}</span>
+                    <h3 className="mt-1.5 text-xl font-bold text-text-primary">{step.title}</h3>
+                    <p className="mt-2 text-base leading-7 text-text-secondary">{step.desc}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
 
           <div className="mt-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center scroll-reveal">
-            <Link to="/register/employee" className="btn-primary focus-ring">
-              Register as Worker <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link to="/jobs" className="btn-secondary focus-ring">
-              Browse without account
-            </Link>
+            <a href={app.workerSignUp()} className="btn-primary focus-ring">Create free profile <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+            <a href={app.jobs()} className="btn-secondary focus-ring">Browse without an account</a>
           </div>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════════════════
-          EMPLOYER PROMO
-      ════════════════════════════════════════════════════════════════════ */}
-      <section
-        aria-labelledby="employer-heading"
-        className="relative overflow-hidden border-y border-amber-500/15 bg-[#0B0803] py-20 sm:py-28"
-      >
-        {/* Fixed background creates the parallax window; mobile falls back to scroll. */}
-        <div
-          aria-hidden="true"
-          className="employer-parallax-bg absolute inset-0 opacity-45"
-          style={{ backgroundImage: "url('/media/industrial-hero-poster.png')" }}
-        />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0B0803]/88 via-[#0B0803]/78 to-[#0B0803]/28" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0B0803]/35 via-transparent to-[#0B0803]/25" />
+      {/* ═══ EMPLOYER BLOCK ═══ */}
+      <section aria-labelledby="employer-heading" className="relative overflow-hidden border-y border-amber-500/15 bg-[#0B0803] py-20 sm:py-24">
+        <img {...photoSet("steel-mill", "100vw")} alt="" loading="lazy" decoding="async" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0B0803]/95 via-[#0B0803]/85 to-[#0B0803]/40" />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="site-container relative">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-
-            {/* Left */}
             <div className="scroll-reveal-left">
-              <span className="eyebrow border-amber-400/30 bg-amber-400/10 text-amber-300">
-                <Building className="h-3.5 w-3.5" aria-hidden="true" />
-                For Employers
-              </span>
-              <h2
-                id="employer-heading"
-                className="mt-5 text-3xl font-bold leading-tight tracking-[-0.035em] text-white sm:text-4xl"
-              >
-                Reach verified industrial workers{" "}
-                <span className="gradient-text-amber">faster than ever.</span>
+              <span className="eyebrow border-amber-400/30 bg-amber-400/10 text-amber-300"><Building className="h-3.5 w-3.5" aria-hidden="true" />For employers</span>
+              <h2 id="employer-heading" className="section-title mt-5 text-white">
+                Reach skilled industrial workers <span className="text-accent">faster.</span>
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-white/60">
-                Post jobs, set geographic tiers, and connect directly with certified blue-collar workers
-                ready for deployment. IndustriaLink handles the compliance — you focus on hiring.
+              <p className="mt-4 max-w-lg text-base leading-7 text-white/75">
+                Post a job, choose where it’s shown, and review workers with their trade and certificates in one place.
               </p>
-
-              <ul role="list" className="mt-6 grid gap-2 sm:grid-cols-2">
+              <ul role="list" className="mt-6 grid gap-3 sm:grid-cols-2">
                 {EMPLOYER_FEATURES.map((feature) => (
                   <li key={feature} className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-                    <span className="text-sm text-white/65">{feature}</span>
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                    <span className="text-sm leading-6 text-white/80">{feature}</span>
                   </li>
                 ))}
               </ul>
-
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  to="/register/employer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-7 py-3 text-sm font-bold text-[#0B0803] shadow-[0_12px_30px_rgba(245,158,11,0.18)] transition hover:bg-amber-400 active:scale-[0.98] focus-ring"
-                >
-                  Start Hiring <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/login"
-                  className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/4 px-7 py-3 text-sm font-semibold text-white transition hover:bg-white/8 focus-ring"
-                >
-                  Employer Login
+                <a href={app.employerSignUp()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-bold text-[#0B0803] transition-colors hover:bg-amber-400 focus-ring">
+                  Post a job <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <Link to="/for-employers" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-7 text-sm font-semibold text-white transition-colors hover:bg-white/[0.08] focus-ring">
+                  How hiring works
                 </Link>
               </div>
             </div>
 
-            {/* Right — feature grid with glassmorphism */}
             <div className="grid gap-4 sm:grid-cols-2 scroll-reveal-right">
               {[
-                { icon: Shield, title: "Verified Workers", text: "Every profile shows trade, certifications, and work history." },
-                { icon: Globe, title: "3-Tier Reach", text: "Target Odisha, national India, or global markets with one posting." },
-                { icon: Users, title: "Applicant Pipeline", text: "Score, rank, and message applicants directly from your dashboard." },
-                { icon: BarChart3, title: "Compliance Ready", text: "Download applicant data, manage documentation, export CSV reports." },
-              ].map(({ icon: Icon, title, text }, i) => (
-                <div
-                  key={title}
-                  className={`rounded-2xl border border-white/[0.09] bg-white/[0.035] p-5 transition duration-200 hover:border-amber-400/20 hover:bg-white/[0.055] delay-${i * 100}`}
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/20">
-                    <Icon className="h-4.5 w-4.5 text-amber-400" aria-hidden="true" />
+                { icon: Users, title: "Worker profiles", text: "Each profile shows trade, certificates and work history." },
+                { icon: Globe, title: "Odisha, India or abroad", text: "Choose where each job is shown with one posting." },
+                { icon: CheckCircle2, title: "One applicant list", text: "Shortlist and move applicants from your dashboard." },
+                { icon: Download, title: "Export when needed", text: "Download your shortlist as a spreadsheet." },
+              ].map(({ icon: Icon, title, text }) => (
+                <div key={title} className="rounded-2xl border border-white/[0.09] bg-black/30 p-5 transition-colors duration-200 hover:border-amber-400/25">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/15">
+                    <Icon className="h-[18px] w-[18px] text-accent" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-3 text-sm font-bold text-white">{title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-white/60">{text}</p>
+                  <h3 className="mt-3 text-base font-bold text-white">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-white/70">{text}</p>
                 </div>
               ))}
             </div>
@@ -1118,96 +601,25 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════════════════
-          TESTIMONIALS — carousel
-      ════════════════════════════════════════════════════════════════════ */}
-      <section aria-labelledby="testimonials-heading" className="bg-background py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-
-            {/* Left — header */}
-            <div className="scroll-reveal-left">
-              <span className="eyebrow border-violet-400/25 bg-violet-400/8 text-violet-400">
-                Worker pathways
-              </span>
-              <h2
-                id="testimonials-heading"
-                className="mt-4 text-3xl font-bold tracking-[-0.035em] text-text-primary sm:text-4xl"
-              >
-                Designed for how industrial careers move
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-text-secondary max-w-md">
-                See how a verified skill profile can connect tradespeople with focused opportunities across industrial sectors.
-              </p>
-
-              {/* Stats mini */}
-              <div className="mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
-                {[
-                  { value: "6", label: "Specialist sectors", color: "text-amber-400" },
-                  { value: "3", label: "Hiring markets", color: "text-emerald-400" },
-                  { value: "1", label: "Reusable profile", color: "text-primary" },
-                ].map(({ value, label, color }) => (
-                  <div key={label} className="rounded-xl border border-white/[0.08] bg-[#101319] p-4 text-left min-[420px]:text-center">
-                    <p className={`text-2xl font-bold ${color}`}>{value}</p>
-                    <p className="mt-1 text-[11px] text-text-muted">{label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right — carousel */}
-            <div className="scroll-reveal-right">
-              <TestimonialCarousel />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          BOTTOM CTA — full-width gradient
-      ════════════════════════════════════════════════════════════════════ */}
-      <section
-        aria-labelledby="cta-heading"
-        className="relative overflow-hidden border-t border-white/[0.08] bg-[#05070E] py-20 sm:py-28"
-      >
-        {/* Restrained ambient depth */}
-        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(37,99,235,0.18)_0%,transparent_65%)]" />
-
+      {/* ═══ CLOSING ═══ */}
+      <section aria-labelledby="cta-heading" className="relative overflow-hidden border-t border-white/[0.08] bg-[#05070E] py-20 sm:py-24">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(37,99,235,0.14)_0%,transparent_60%)]" />
         <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8 scroll-reveal">
           <div className="mb-6 flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10">
-              <HardHat className="h-7 w-7 text-primary" aria-hidden="true" />
-            </div>
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10"><HardHat className="h-7 w-7 text-primary-light" aria-hidden="true" /></div>
           </div>
-
-          <h2
-            id="cta-heading"
-            className="text-3xl font-bold tracking-[-0.04em] text-text-primary sm:text-4xl lg:text-5xl"
-          >
-            Ready to find your next worksite?
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-text-secondary">
-            Join thousands of verified industrial workers and employers on IndustriaLink —
-            Odisha's gateway to core sector employment.
+          <h2 id="cta-heading" className="section-title text-center lg:text-5xl">Ready to find your next worksite?</h2>
+          <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-text-secondary">
+            Create a free profile and apply to industrial jobs in Odisha, across India and abroad.
           </p>
-
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link to="/jobs" className="btn-primary px-8 py-4 text-base focus-ring">
-              Explore verified jobs <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/register/employee"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-elevated px-8 py-4 text-sm font-semibold text-text-secondary transition hover:border-primary/35 hover:text-text-primary focus-ring"
-            >
-              Create free profile <UserRound className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <a href={app.jobs()} className="btn-primary px-8 py-4 text-base focus-ring">Find jobs <ArrowRight className="h-5 w-5" aria-hidden="true" /></a>
+            <a href={app.workerSignUp()} className="btn-secondary px-8 py-4 text-base focus-ring">Create free profile <UserRound className="h-4 w-4" aria-hidden="true" /></a>
           </div>
-
-          <ul role="list" className="mt-8 flex flex-wrap items-center justify-center gap-6">
-            {["Free to search", "No hidden charges", "Verified employers"].map(item => (
-              <li key={item} className="flex items-center gap-1.5 text-xs font-bold text-text-muted">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-                {item}
+          <ul role="list" className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            {["Free for workers", "No placement fees", "Employers approved before posting"].map((item) => (
+              <li key={item} className="flex items-center gap-1.5 text-sm font-medium text-text-secondary">
+                <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />{item}
               </li>
             ))}
           </ul>

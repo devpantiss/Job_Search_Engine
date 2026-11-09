@@ -1,17 +1,13 @@
 {
-  "name": "staffing",
+  "name": "industrialink-landing",
   "private": true,
-  "version": "1.0.0",
+  "version": "3.0.0",
   "workspaces": [
-    "client",
-    "server"
+    "client"
   ],
   "scripts": {
     "dev": "npm --workspace client run dev --",
-    "client:dev": "npm --workspace client run dev --",
-    "server:dev": "npm --workspace server run dev --",
-    "build": "npm --workspace client run build && npm --workspace server run build",
-    "client:build": "npm --workspace client run build",
-    "server:build": "npm --workspace server run build"
+    "build": "npm --workspace client run build",
+    "preview": "npm --workspace client run preview"
   }
 }

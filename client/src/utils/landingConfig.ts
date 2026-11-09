@@ -1,133 +1,74 @@
 /**
- * landingConfig.ts
+ * landingConfig.ts — shared copy for the landing pages.
  *
- * All static/placeholder content for the LandingPage lives here.
- * Numbers marked PLACEHOLDER are illustrative — update with real analytics
- * once the platform has sufficient usage data.
+ * Rule: only claims we can stand behind. No invented counts, no fake reviews,
+ * and no real company names in example data.
  */
-
-export interface StatItem {
-  label: string;
-  value: string;
-  /** whether this number is real or illustrative */
-  isPlaceholder: boolean;
-}
-
-export interface Testimonial {
-  name: string;
-  role: string;
-  sector: string;
-  text: string;
-  rating: number;
-  /** true = placeholder, awaiting real user consent + content */
-  isPlaceholder: boolean;
-}
+import type { SectorKey } from "../types/sector.types";
+import { app, contactLink } from "../lib/links";
 
 export interface PopularTag {
   label: string;
   query: string;
 }
 
-// ─── Stats ────────────────────────────────────────────────────────────────────
-// PLACEHOLDER: Replace once platform has sufficient live data.
-export const LANDING_STATS: StatItem[] = [
-  { label: "Active Job Openings", value: "1,200+", isPlaceholder: true },
-  { label: "Verified Employers", value: "340+", isPlaceholder: true },
-  { label: "Workers Placed", value: "8,500+", isPlaceholder: true },
-  { label: "States Covered", value: "28", isPlaceholder: false }, // India has 28 states + 8 UTs
-];
-
-// ─── Popular search tags ───────────────────────────────────────────────────────
 export const POPULAR_TAGS: PopularTag[] = [
-  { label: "DGMS Certificate", query: "DGMS Certificate" },
-  { label: "STCW", query: "STCW" },
-  { label: "H2S Safety", query: "H2S Safety" },
-  { label: "EV Technician", query: "EV Technician" },
+  { label: "Welder", query: "Welder" },
+  { label: "Electrician", query: "Electrician" },
   { label: "Forklift Operator", query: "Forklift Operator" },
-  { label: "Roughneck", query: "Roughneck" },
+  { label: "DGMS Certificate", query: "DGMS" },
 ];
 
-// ─── How it works steps ────────────────────────────────────────────────────────
+/* ─── Example jobs (illustrative, shown as examples) ─────────────────────── */
+export interface ExampleJob {
+  id: string;
+  title: string;
+  employer: string; // generic description, never a real company name
+  sector: SectorKey;
+  experienceMin: number;
+  experienceMax: number;
+  salaryMin: number;
+  salaryMax: number;
+  currency: "INR" | "USD";
+  location: string;
+  state: string;
+  openings: number;
+}
+
+export const EXAMPLE_JOBS: ExampleJob[] = [
+  { id: "ex-1", title: "Underground Drill Operator", employer: "Coal mine operator", sector: "mining", experienceMin: 3, experienceMax: 8, salaryMin: 35000, salaryMax: 48000, currency: "INR", location: "Talcher", state: "Odisha", openings: 4 },
+  { id: "ex-2", title: "Potline Operator", employer: "Aluminium smelter", sector: "aluminium", experienceMin: 2, experienceMax: 6, salaryMin: 32000, salaryMax: 42000, currency: "INR", location: "Jharsuguda", state: "Odisha", openings: 12 },
+  { id: "ex-3", title: "Rig Roughneck", employer: "Onshore gas terminal", sector: "petroleum", experienceMin: 2, experienceMax: 6, salaryMin: 50000, salaryMax: 75000, currency: "INR", location: "Kakinada", state: "Andhra Pradesh", openings: 8 },
+  { id: "ex-4", title: "Able Seaman (AB)", employer: "International shipping line", sector: "shipping", experienceMin: 3, experienceMax: 8, salaryMin: 1500, salaryMax: 2200, currency: "USD", location: "Paradip Port", state: "Odisha", openings: 15 },
+  { id: "ex-5", title: "Heavy Truck Driver", employer: "Port logistics company", sector: "logistics", experienceMin: 5, experienceMax: 15, salaryMin: 30000, salaryMax: 45000, currency: "INR", location: "Nhava Sheva", state: "Maharashtra", openings: 20 },
+  { id: "ex-6", title: "EV Battery Assembler", employer: "EV manufacturing plant", sector: "automotive", experienceMin: 1, experienceMax: 5, salaryMin: 24000, salaryMax: 35000, currency: "INR", location: "Pune", state: "Maharashtra", openings: 15 },
+];
+
+/* ─── How it works ───────────────────────────────────────────────────────── */
 export interface HowItWorksStep {
   step: string;
   title: string;
   desc: string;
-  iconName: string; // matched to lucide icon name in the component
-  colorClass: string;
-  bgClass: string;
 }
 
 export const HOW_IT_WORKS_STEPS: HowItWorksStep[] = [
-  {
-    step: "01",
-    title: "Create your skill profile",
-    desc: "Register as a blue-collar worker. Add your trade, certifications, and work experience. Takes less than 5 minutes.",
-    iconName: "BadgeCheck",
-    colorClass: "text-primary",
-    bgClass: "bg-primary/10 border-primary/25",
-  },
-  {
-    step: "02",
-    title: "Search & filter live jobs",
-    desc: "Browse verified openings across Mining, Shipping, Petroleum, Logistics, Aluminium, and Automotive EV sectors — by state, national, or international tier.",
-    iconName: "Search",
-    colorClass: "text-amber-400",
-    bgClass: "bg-amber-400/10 border-amber-400/25",
-  },
-  {
-    step: "03",
-    title: "Apply & get hired fast",
-    desc: "One-click application. Track your status in real time — Applied, Shortlisted, Interview Scheduled, Offer Extended, or Hired.",
-    iconName: "CheckCircle2",
-    colorClass: "text-emerald-400",
-    bgClass: "bg-emerald-400/10 border-emerald-400/25",
-  },
+  { step: "01", title: "Create your profile", desc: "Add your trade, certificates and work experience. It takes about 5 minutes on your phone." },
+  { step: "02", title: "Find the right job", desc: "Search jobs in mining, aluminium, shipping, petroleum, logistics and automotive. In Odisha, across India, or abroad." },
+  { step: "03", title: "Apply and track", desc: "Apply in one tap and see every update: shortlisted, interview, offer." },
 ];
 
-// ─── Testimonials ─────────────────────────────────────────────────────────────
-// PLACEHOLDER: Replace with real worker stories (with consent) before launch.
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    name: "Ramesh Pradhan",
-    role: "Heavy Equipment Operator",
-    sector: "Mining",
-    text: "Got placed at a NALCO mining project within 10 days of registering. The platform showed my DGMS certificates and the employer contacted me directly.",
-    rating: 5,
-    isPlaceholder: true,
-  },
-  {
-    name: "Suresh Mohanty",
-    role: "Able Seaman (AB)",
-    sector: "Shipping",
-    text: "Found an international shipping contract through IndustriaLink. The STCW certification display helped recruiters find me easily.",
-    rating: 5,
-    isPlaceholder: true,
-  },
-  {
-    name: "Bikash Nayak",
-    role: "EV Assembly Technician",
-    sector: "Automotive EV",
-    text: "Transitioned from diesel mechanics to the EV sector through this platform. The sector-specific job categories made my search very targeted.",
-    rating: 5,
-    isPlaceholder: true,
-  },
-];
-
-// ─── Employer features list ────────────────────────────────────────────────────
+/* ─── Employer block on Home ─────────────────────────────────────────────── */
 export const EMPLOYER_FEATURES: string[] = [
-  "Post jobs by location tier (Odisha / National / Global)",
-  "Reach workers with verified industrial certifications",
-  "Shortlist applicants with built-in compliance tools",
-  "GST & company verification for credibility",
-  "Real-time applicant tracking & status management",
-  "CSV export of shortlisted candidate data",
+  "Post jobs for Odisha, all of India, or abroad",
+  "See each worker’s trade, certificates and experience",
+  "Shortlist and move applicants in one place",
+  "Export your shortlist when you need it",
 ];
 
-// ─── Footer navigation structure ──────────────────────────────────────────────
+/* ─── Footer ─────────────────────────────────────────────────────────────── */
 export interface FooterLink {
   label: string;
   href: string;
-  external?: boolean;
 }
 
 export interface FooterColumn {
@@ -137,33 +78,26 @@ export interface FooterColumn {
 
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
-    heading: "For Job Seekers",
+    heading: "For workers",
     links: [
-      { label: "Find Jobs", href: "/jobs" },
-      { label: "Browse by Sector", href: "/#sectors" },
-      { label: "Register as Worker", href: "/register/employee" },
-      { label: "My Applications", href: "/employee/applications" },
-      { label: "My Profile", href: "/employee/profile" },
+      { label: "Find jobs", href: app.jobs() },
+      { label: "Create your profile", href: app.workerSignUp() },
+      { label: "How it works", href: "/for-employees" },
     ],
   },
   {
-    heading: "For Employers",
+    heading: "For employers",
     links: [
-      { label: "Post a Job", href: "/register/employer" },
-      { label: "Employer Login", href: "/login" },
-      { label: "Applicant Inbox", href: "/employer/applications" },
-      { label: "Candidate Pool", href: "/employer/candidates" },
-      { label: "Analytics", href: "/employer/analytics" },
+      { label: "Post a job", href: app.employerSignUp() },
+      { label: "Why IndustriaLink", href: "/for-employers" },
+      { label: "Plans", href: "/for-employers#pricing" },
     ],
   },
   {
     heading: "Company",
     links: [
-      { label: "About IndustriaLink", href: "#" },
-      { label: "Contact Us", href: "#" },
-      { label: "Privacy Policy", href: "#" },
-      { label: "Terms of Service", href: "#" },
-      { label: "Admin Portal", href: "/login" },
+      { label: "Contact us", href: contactLink("Hello IndustriaLink") },
+      { label: "Sign in", href: app.signIn() },
     ],
   },
 ];

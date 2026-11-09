@@ -1,5 +1,16 @@
 {
-    "rewrites": [{ 
-        "source": "/(.*)",
-        "destination": "/" }]
-  }
+  "redirects": [
+    { "source": "/login", "destination": "https://app.industrialink.in/login", "permanent": true },
+    { "source": "/register/:path*", "destination": "https://app.industrialink.in/register/:path*", "permanent": true },
+    { "source": "/jobs/:path*", "destination": "https://app.industrialink.in/jobs/:path*", "permanent": true },
+    { "source": "/jobs", "destination": "https://app.industrialink.in/jobs", "permanent": true },
+    { "source": "/employee/:path*", "destination": "https://app.industrialink.in/employee/:path*", "permanent": true },
+    { "source": "/employer/:path*", "destination": "https://app.industrialink.in/employer/:path*", "permanent": true },
+    { "source": "/admin/:path*", "destination": "https://app.industrialink.in/admin/:path*", "permanent": true }
+  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/" }],
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/media/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
+  ]
+}

@@ -22,7 +22,7 @@ const config: Config = {
         text: {
           primary: "#F1F5F9",
           secondary: "#94A3B8",
-          muted: "#475569",
+          muted: "#8391A6",
           faint: "#2A2D3A",
         },
         sector: {
@@ -40,9 +40,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ["\"Inter Variable\"", "Inter", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "Fira Code", "monospace"],
-        display: ["Inter", "system-ui", "sans-serif"],
+        display: ["\"Inter Variable\"", "Inter", "system-ui", "sans-serif"],
       },
       fontSize: {
         "2xs": ["10px", { lineHeight: "16px" }],

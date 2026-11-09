@@ -1,32 +1,13 @@
 /**
- * PublicLayout.tsx
- *
- * Premium 2026-era public layout:
- * - Scroll-aware navbar (transparent → frosted glass with elevation)
- * - Animated active nav indicator
- * - Full-height mobile drawer with overlay
- * - Rich footer with social links, newsletter placeholder
+ * Public layout: scroll-aware header, mobile drawer and footer.
+ * The landing has no login of its own; every account action opens the dashboard app.
  */
 import React, { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
-import Avatar from "../components/ui/Avatar";
-import Button from "../components/ui/Button";
+import { ArrowRight, HardHat, Menu, X } from "lucide-react";
 import { FOOTER_COLUMNS } from "../utils/landingConfig";
-import {
-  HardHat,
-  Layout,
-  LogOut,
-  Menu,
-  X,
-  Twitter,
-  Linkedin,
-  Github,
-  ChevronDown,
-  Sparkles,
-  Bell,
-  ArrowRight,
-} from "lucide-react";
+import { app } from "../lib/links";
+import { scrollToY, startSmoothScroll } from "../lib/scroll";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -34,15 +15,26 @@ const NAV_LINKS = [
   { label: "Employer", href: "/for-employers" },
 ];
 
+const Logo: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
+  <Link to="/" onClick={onClick} className="flex items-center gap-2.5 rounded-lg focus-ring" aria-label="IndustriaLink home">
+    <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/25 bg-primary/15">
+      <HardHat className="h-[18px] w-[18px] text-primary-light" />
+    </span>
+    <span className="text-base font-extrabold tracking-[-0.01em] text-text-primary">
+      Industria<span className="text-primary-light">Link</span>
+    </span>
+  </Link>
+);
+
 export const PublicLayout: React.FC = () => {
-  const { isAuthenticated, user, logout } = useAuth();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const profileRef = useRef<HTMLDivElement>(null);
+  const onEmployer = location.pathname.startsWith("/for-employers");
+  const drawerRef = useRef<HTMLElement>(null);
 
-  /* Scroll-aware nav */
+  useEffect(() => startSmoothScroll(), []);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
@@ -50,422 +42,127 @@ export const PublicLayout: React.FC = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* Close everything on route change */
+  /* New page: close the drawer and start at the top (unless a #section was asked for). */
   useEffect(() => {
     setMobileOpen(false);
-    setProfileOpen(false);
-  }, [location.pathname]);
+    if (!location.hash) scrollToY(0, false);
+  }, [location.pathname, location.hash]);
 
-  /* Close profile on outside click */
   useEffect(() => {
-    const handle = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
-        setProfileOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handle);
-    return () => document.removeEventListener("mousedown", handle);
-  }, []);
-
-  /* Lock body scroll when mobile menu open */
-  useEffect(() => {
+    if (drawerRef.current) drawerRef.current.inert = !mobileOpen;
     document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!mobileOpen) return () => { document.body.style.overflow = ""; };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
   }, [mobileOpen]);
 
-  const dashboardHref =
-    user?.role === "employer"
-      ? "/employer/dashboard"
-      : user?.role === "admin"
-      ? "/admin/dashboard"
-      : "/employee/dashboard";
-
-  const isActivePath = (href: string) => {
-    if (href === "/") return location.pathname === "/";
-    return location.pathname.startsWith(href.split("#")[0]) && href !== "/";
-  };
+  const isActivePath = (href: string) => (href === "/" ? location.pathname === "/" : location.pathname.startsWith(href));
+  const primaryCta = onEmployer
+    ? { label: "Post a job", href: app.employerSignUp(), className: "bg-accent text-[#15100a] hover:bg-amber-400" }
+    : { label: "Get started", href: app.workerSignUp(), className: "bg-primary text-white hover:bg-primary-hover" };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-text-primary">
+    <div className="flex min-h-screen flex-col bg-background text-text-primary">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[80] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
+        Skip to content
+      </a>
 
-      {/* ── Navbar ─────────────────────────────────────────────────────── */}
       <header
-        className={`sticky top-0 z-40 select-none transition-all duration-300 ${
-          scrolled
-            ? "border-b border-border/60 bg-surface/95 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
-            : "border-b border-transparent bg-transparent"
+        className={`sticky top-0 z-40 select-none transition-[background-color,border-color,box-shadow] duration-300 ${
+          scrolled ? "border-b border-border/70 bg-surface/90 shadow-[0_4px_24px_rgba(0,0,0,0.35)] backdrop-blur-xl" : "border-b border-transparent bg-transparent"
         }`}
-        role="banner"
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Logo />
 
-          {/* Logo */}
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 focus-ring rounded-lg"
-            aria-label="IndustriaLink home"
-          >
-            <div
-              aria-hidden="true"
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/25 glow-blue transition-all duration-300 hover:bg-primary/25 hover:scale-105"
-            >
-              <HardHat className="h-4.5 w-4.5 text-primary" />
-            </div>
-            <span className="text-base font-black tracking-tight text-text-primary">
-              Industria<span className="gradient-text-primary">Link</span>
-            </span>
-          </Link>
-
-          {/* Desktop nav */}
-          <nav
-            className="hidden md:flex items-center gap-1"
-            aria-label="Main navigation"
-          >
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
             {NAV_LINKS.map(({ label, href }) => {
               const active = isActivePath(href);
               return (
-                <Link
-                  key={href}
-                  to={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative px-4 py-2 text-xs font-bold tracking-wide rounded-lg transition-all duration-200 focus-ring ${
-                    active
-                      ? "text-text-primary bg-white/5"
-                      : "text-text-muted hover:text-text-secondary hover:bg-white/4"
-                  }`}
-                >
+                <Link key={href} to={href} aria-current={active ? "page" : undefined}
+                  className={`relative rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-200 focus-ring ${
+                    active ? "bg-white/[0.06] text-text-primary" : "text-text-secondary hover:bg-white/[0.04] hover:text-text-primary"
+                  }`}>
                   {label}
-                  {active && (
-                    <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-primary animate-fade-in" />
-                  )}
+                  {active && <span className="absolute bottom-0.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-primary" aria-hidden="true" />}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Auth area — desktop */}
-          <div className="hidden md:flex items-center gap-2">
-            {isAuthenticated && user ? (
-              <>
-                {/* Notification bell (placeholder) */}
-                <button
-                  type="button"
-                  aria-label="Notifications"
-                  className="relative flex h-9 w-9 items-center justify-center rounded-lg text-text-muted hover:text-text-primary hover:bg-white/5 transition focus-ring"
-                >
-                  <Bell className="h-4 w-4" />
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary border border-surface" aria-hidden="true" />
-                </button>
-
-                <Link to={dashboardHref}>
-                  <Button variant="secondary" size="sm" icon={Layout}>
-                    Dashboard
-                  </Button>
-                </Link>
-
-                <div className="relative" ref={profileRef}>
-                  <button
-                    type="button"
-                    onClick={() => setProfileOpen((p) => !p)}
-                    aria-expanded={profileOpen}
-                    aria-haspopup="menu"
-                    aria-label={`Account menu for ${user.name}`}
-                    className="flex items-center gap-2 rounded-xl border border-border bg-elevated px-3 py-1.5 text-xs font-bold text-text-secondary hover:border-primary/30 hover:text-text-primary transition focus-ring"
-                  >
-                    <Avatar name={user.name} size="sm" sector={user.sector as any} />
-                    <span className="max-w-[100px] truncate">{user.name.split(" ")[0]}</span>
-                    <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`} />
-                  </button>
-
-                  {profileOpen && (
-                    <div
-                      role="menu"
-                      aria-label="Account menu"
-                      className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-elevated shadow-elevated py-1 z-50 animate-fade-in-down"
-                    >
-                      <div className="px-4 py-3 border-b border-border/60">
-                        <p className="text-xs font-bold text-text-primary truncate">{user.name}</p>
-                        <p className="text-2xs text-text-muted truncate mt-0.5">{user.email}</p>
-                        <span className="mt-1.5 inline-block rounded-full bg-primary/15 px-2 py-0.5 text-2xs font-black text-primary capitalize">
-                          {user.role}
-                        </span>
-                      </div>
-                      <Link
-                        to={dashboardHref}
-                        role="menuitem"
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-text-secondary hover:text-text-primary hover:bg-surface/50 transition"
-                      >
-                        <Layout className="h-3.5 w-3.5" aria-hidden="true" />
-                        Dashboard
-                      </Link>
-                      <div className="border-t border-border/60 mt-1 pt-1">
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => { logout(); setProfileOpen(false); }}
-                          className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-danger hover:bg-danger/8 transition"
-                        >
-                          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                          Logout
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                <Link to="/login">
-                  <Button variant="ghost" size="sm">Sign In</Button>
-                </Link>
-                <Link to="/register/employee">
-                  <Button size="sm">
-                    Get Started
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
-                </Link>
-              </>
-            )}
+          <div className="hidden items-center gap-2 md:flex">
+            <a href={app.signIn()} className="rounded-lg px-3.5 py-2 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary focus-ring">Sign in</a>
+            <a href={primaryCta.href} className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition-colors focus-ring ${primaryCta.className}`}>
+              {primaryCta.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
 
-          {/* Mobile hamburger */}
-          <button
-            type="button"
-            className="md:hidden flex items-center justify-center h-9 w-9 rounded-xl border border-border bg-elevated text-text-secondary hover:text-text-primary transition focus-ring"
-            onClick={() => setMobileOpen((o) => !o)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          >
-            {mobileOpen
-              ? <X className="h-5 w-5" />
-              : <Menu className="h-5 w-5" />
-            }
+          <button type="button" onClick={() => setMobileOpen((o) => !o)} aria-expanded={mobileOpen} aria-controls="mobile-nav" aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-elevated text-text-secondary transition-colors hover:text-text-primary focus-ring md:hidden">
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </header>
 
-      {/* ── Mobile overlay ───────────────────────────────────────────────── */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm md:hidden animate-fade-in"
-          onClick={() => setMobileOpen(false)}
-          aria-hidden="true"
-        />
-      )}
+      {mobileOpen && <div className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm animate-fade-in md:hidden" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
 
-      {/* ── Mobile drawer ─────────────────────────────────────────────────── */}
-      <nav
-        id="mobile-nav"
-        aria-label="Mobile navigation"
-        className={`fixed top-0 right-0 z-50 h-full w-[min(320px,90vw)] bg-surface border-l border-border shadow-elevated flex flex-col md:hidden transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          mobileOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        {/* Drawer header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <Link
-            to="/"
-            className="flex items-center gap-2 focus-ring rounded"
-            onClick={() => setMobileOpen(false)}
-          >
-            <HardHat className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span className="text-sm font-black text-text-primary">
-              Industria<span className="text-primary">Link</span>
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:text-text-primary hover:bg-elevated transition focus-ring"
-            aria-label="Close menu"
-          >
-            <X className="h-4 w-4" />
+      <nav ref={drawerRef} id="mobile-nav" aria-label="Mobile navigation"
+        className={`fixed right-0 top-0 z-50 flex h-full w-[min(320px,90vw)] flex-col border-l border-border bg-surface shadow-elevated transition-transform duration-300 ease-out-expo md:hidden ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}>
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+          <Logo onClick={() => setMobileOpen(false)} />
+          <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close menu"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-elevated hover:text-text-primary focus-ring">
+            <X className="h-5 w-5" />
           </button>
         </div>
-
-        {/* Nav links */}
         <ul role="list" className="flex flex-col gap-1 px-3 py-4">
           {NAV_LINKS.map(({ label, href }) => {
             const active = isActivePath(href);
             return (
               <li key={href}>
-                <Link
-                  to={href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center h-11 px-4 rounded-xl text-sm font-bold transition ${
-                    active
-                      ? "bg-primary/10 text-primary border border-primary/20"
-                      : "text-text-secondary hover:bg-elevated hover:text-text-primary"
-                  }`}
-                  aria-current={active ? "page" : undefined}
-                >
+                <Link to={href} aria-current={active ? "page" : undefined}
+                  className={`flex h-12 items-center rounded-xl px-4 text-base font-semibold transition-colors ${active ? "border border-primary/20 bg-primary/10 text-primary-light" : "text-text-secondary hover:bg-elevated hover:text-text-primary"}`}>
                   {label}
                 </Link>
               </li>
             );
           })}
         </ul>
-
-        {/* Divider */}
-        <div className="border-t border-border/60 mx-4" />
-
-        {/* Auth actions */}
-        <div className="px-4 py-4 flex flex-col gap-2">
-          {isAuthenticated && user ? (
-            <>
-              {/* User info */}
-              <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-elevated mb-1">
-                <Avatar name={user.name} size="sm" sector={user.sector as any} />
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-text-primary truncate">{user.name}</p>
-                  <p className="text-2xs text-text-muted">{user.role}</p>
-                </div>
-              </div>
-              <Link
-                to={dashboardHref}
-                onClick={() => setMobileOpen(false)}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-elevated text-sm font-bold text-text-secondary hover:text-text-primary transition"
-              >
-                <Layout className="h-4 w-4" aria-hidden="true" />
-                Dashboard
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl border border-danger/20 bg-danger/6 text-sm font-bold text-danger"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/register/employee"
-                onClick={() => setMobileOpen(false)}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-black text-white btn-press"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                I'm looking for work
-              </Link>
-              <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex h-11 items-center justify-center rounded-xl border border-border bg-elevated text-sm font-bold text-text-secondary hover:text-text-primary transition"
-              >
-                Sign In
-              </Link>
-            </>
-          )}
-        </div>
-
-        {/* Bottom spacer with social */}
-        <div className="mt-auto border-t border-border/60 px-4 py-4">
-          <div className="flex items-center gap-3">
-            <a href="#" aria-label="Twitter" className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:text-text-primary hover:bg-elevated transition focus-ring">
-              <Twitter className="h-4 w-4" />
-            </a>
-            <a href="#" aria-label="LinkedIn" className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:text-text-primary hover:bg-elevated transition focus-ring">
-              <Linkedin className="h-4 w-4" />
-            </a>
-          </div>
-          <p className="mt-3 text-2xs text-text-muted">© {new Date().getFullYear()} IndustriaLink</p>
+        <div className="mx-4 border-t border-border/60" />
+        <div className="flex flex-col gap-2 px-4 py-4">
+          <a href={app.workerSignUp()} className="flex h-12 items-center justify-center rounded-xl bg-primary text-base font-bold text-white">I’m looking for work</a>
+          <a href={app.employerSignUp()} className="flex h-12 items-center justify-center rounded-xl bg-accent text-base font-bold text-[#15100a]">I’m hiring</a>
+          <a href={app.signIn()} className="flex h-12 items-center justify-center rounded-xl border border-border bg-elevated text-base font-semibold text-text-secondary">Sign in</a>
         </div>
       </nav>
 
-      {/* ── Main content ────────────────────────────────────────────────── */}
       <main id="main-content" className="flex-1">
         <Outlet />
       </main>
 
-      {/* ── Footer ──────────────────────────────────────────────────────── */}
-      <footer
-        role="contentinfo"
-        className="border-t border-border/60 bg-[#07090D] pt-16 pb-8"
-      >
+      <footer className="border-t border-border/60 bg-[#07090D] pb-8 pt-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-          {/* Grid */}
           <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
-
-            {/* Brand column — wider */}
             <div className="lg:col-span-2">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-2.5 focus-ring rounded w-fit"
-                aria-label="IndustriaLink home"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 border border-primary/25">
-                  <HardHat className="h-4 w-4 text-primary" aria-hidden="true" />
-                </div>
-                <span className="text-sm font-black text-text-primary">
-                  Industria<span className="text-primary">Link</span>
-                </span>
-              </Link>
-
-              <p className="mt-4 text-xs leading-relaxed text-text-muted max-w-xs">
-                Premium industrial recruitment platform connecting certified blue-collar talent
-                with verified core-sector employers across Odisha, India, and globally.
+              <Logo />
+              <p className="mt-4 max-w-xs text-sm leading-6 text-text-secondary">
+                Industrial jobs for skilled workers, and a simpler way for employers to hire them. Odisha, India and abroad.
               </p>
-
-              {/* Trust badges */}
-              <div className="mt-5 flex flex-wrap items-center gap-2">
-                <span className="pill border border-border bg-elevated text-text-muted">
-                  GST Verified
-                </span>
-                <span className="pill border border-border bg-elevated text-text-muted">
-                  Skill-based Matching
-                </span>
-                <span className="pill border border-emerald-500/20 bg-emerald-500/8 text-emerald-400">
-                  ISO Compliant
-                </span>
-              </div>
-
-              {/* Social links */}
-              <div className="mt-6 flex items-center gap-2">
-                {[
-                  { icon: Twitter, label: "Twitter" },
-                  { icon: Linkedin, label: "LinkedIn" },
-                  { icon: Github, label: "GitHub" },
-                ].map(({ icon: Icon, label }) => (
-                  <a
-                    key={label}
-                    href="#"
-                    aria-label={label}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-elevated text-text-muted hover:text-text-primary hover:border-primary/30 transition focus-ring"
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </a>
-                ))}
-              </div>
+              <p className="mt-4 max-w-xs text-sm leading-6 text-text-secondary">
+                Free for workers. We never ask for money to get you a job.
+              </p>
             </div>
-
-            {/* Nav columns */}
             {FOOTER_COLUMNS.map((col) => (
               <nav key={col.heading} aria-label={col.heading}>
-                <h3 className="text-2xs font-black uppercase tracking-widest text-text-secondary mb-4">
-                  {col.heading}
-                </h3>
+                <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-text-secondary">{col.heading}</h3>
                 <ul role="list" className="flex flex-col gap-3">
                   {col.links.map((link) => (
-                    <li key={link.href + link.label}>
-                      {link.external ? (
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-text-muted hover:text-text-primary transition focus-ring rounded"
-                        >
-                          {link.label}
-                        </a>
+                    <li key={link.label}>
+                      {link.href.startsWith("/") ? (
+                        <Link to={link.href} className="rounded text-sm text-text-secondary transition-colors hover:text-text-primary focus-ring">{link.label}</Link>
                       ) : (
-                        <Link
-                          to={link.href}
-                          className="text-xs text-text-muted hover:text-text-primary transition focus-ring rounded"
-                        >
-                          {link.label}
-                        </Link>
+                        <a href={link.href} className="rounded text-sm text-text-secondary transition-colors hover:text-text-primary focus-ring">{link.label}</a>
                       )}
                     </li>
                   ))}
@@ -473,15 +170,9 @@ export const PublicLayout: React.FC = () => {
               </nav>
             ))}
           </div>
-
-          {/* Bottom bar */}
-          <div className="mt-14 pt-6 border-t border-border/40 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-2xs text-text-muted">
-              © {new Date().getFullYear()} IndustriaLink. All rights reserved.
-            </p>
-            <p className="text-2xs text-text-muted">
-              Built with ❤ for Odisha's core-sector workforce · India · Global
-            </p>
+          <div className="mt-14 flex flex-col gap-2 border-t border-border/40 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-text-muted">© {new Date().getFullYear()} IndustriaLink. All rights reserved.</p>
+            <p className="text-xs text-text-muted">Odisha · India · Global</p>
           </div>
         </div>
       </footer>
