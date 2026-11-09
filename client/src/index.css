@@ -139,20 +139,30 @@
   /* ── Premium button ── */
   .btn-primary {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-bold text-white;
-    transition: background-color 0.15s ease, transform 0.15s ease;
+    box-shadow: 0 0 0 1px rgba(59,130,246,0.3), 0 8px 24px -4px rgba(37,99,235,0.4);
+    transition: background-color 0.2s var(--ease-out-expo), transform 0.2s var(--ease-out-expo), box-shadow 0.2s var(--ease-out-expo);
   }
-  .btn-primary:hover { @apply bg-primary-hover; }
-  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:hover {
+    @apply bg-primary-hover;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px rgba(96,165,250,0.5), 0 12px 32px -4px rgba(37,99,235,0.55);
+  }
+  .btn-primary:active { transform: translateY(0) scale(0.98); }
 
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-elevated px-6 py-3 text-base font-semibold text-text-primary;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-6 py-3 text-base font-semibold text-text-primary backdrop-blur-md;
+    border-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.04);
+    transition: background-color 0.2s var(--ease-out-expo), border-color 0.2s var(--ease-out-expo), color 0.2s var(--ease-out-expo), transform 0.2s var(--ease-out-expo), box-shadow 0.2s var(--ease-out-expo);
   }
   .btn-secondary:hover {
-    @apply border-primary/40 text-text-primary;
-    background: rgba(37,99,235,0.06);
+    @apply text-white;
+    border-color: rgba(37, 99, 235, 0.45);
+    background-color: rgba(37, 99, 235, 0.1);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
   }
-  .btn-secondary:active { transform: scale(0.97); }
+  .btn-secondary:active { transform: translateY(0) scale(0.98); }
 
   /* ── Layout: one container width on every page (matches the header) ── */
   .site-container,
@@ -183,14 +193,14 @@
 
   .home-zoom-hero-shell {
     position: relative;
-    height: 100dvh;
+    height: calc(100dvh - 4rem);
     background: #000;
   }
 
   .home-zoom-hero-sticky {
     position: sticky;
-    top: 0;
-    height: 100dvh;
+    top: 4rem;
+    height: calc(100dvh - 4rem);
     width: 100%;
     overflow: hidden;
     perspective: 500px;
@@ -244,7 +254,7 @@
     inset: 0;
     display: flex;
     align-items: center;
-    overflow: hidden;
+    overflow: visible;
     background:
       linear-gradient(180deg, rgba(1,5,9,.35), transparent 22%, transparent 75%, rgba(1,5,9,.55)),
       linear-gradient(90deg, rgba(1,5,9,.93) 0%, rgba(1,5,9,.78) 42%, rgba(1,5,9,.3) 72%, rgba(1,5,9,.15));
@@ -252,13 +262,13 @@
   .home-zoom-hero-foreground img { object-position: 72% center; }
 
   /* Desktop: the photo zooms away into the globe over two screens of scroll. */
-  .home-zoom-hero-shell.is-zooming { height: 200dvh; }
+  .home-zoom-hero-shell.is-zooming { height: 190dvh; }
 }
 
 /* Phones and reduced motion: a normal hero that grows with its content. */
 .home-zoom-hero-shell:not(.is-zooming) { height: auto; }
-.home-zoom-hero-shell:not(.is-zooming) .home-zoom-hero-sticky { position: relative; height: auto; min-height: 100dvh; }
-.home-zoom-hero-shell:not(.is-zooming) .home-zoom-hero-content { position: relative; min-height: 100dvh; }
+.home-zoom-hero-shell:not(.is-zooming) .home-zoom-hero-sticky { position: relative; top: auto; height: auto; min-height: calc(100dvh - 4rem); }
+.home-zoom-hero-shell:not(.is-zooming) .home-zoom-hero-content { position: relative; min-height: calc(100dvh - 4rem); }
 .home-zoom-hero-shell:not(.is-zooming) .home-zoom-hero-foreground { will-change: auto; }
 
 /* Lenis smooth scroll */
@@ -2616,12 +2626,98 @@ html.lenis, html.lenis body { height: auto; }
   gap: .75rem;
   transform: translateX(-50%);
 }
-.rotating-job-progress { height: 2px; flex: 1; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.09); }
-.rotating-job-progress span { display: block; width: 100%; height: 100%; transform-origin: left; background: linear-gradient(90deg, #2563eb, #93c5fd); animation: rotating-job-timer 3.2s linear both; }
+.rotating-job-progress { height: 3px; flex: 1; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.11); }
+.rotating-job-progress span { display: block; width: 100%; height: 100%; transform-origin: left; background: linear-gradient(90deg, #2563eb, #60a5fa, #93c5fd); animation: rotating-job-timer 4s linear both; }
 .rotating-job-progress span.is-paused { animation-play-state: paused; }
-.rotating-job-count { color: rgba(255,255,255,.64); font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
-.rotating-job-pause { width: 2rem; height: 2rem; border-radius: 50%; }
-.rotating-job-pause:hover { border-color: rgba(255,255,255,.22); color: white; }
+.rotating-job-count { color: rgba(255,255,255,.68); font-size: .75rem; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.rotating-job-pause { width: 2.1rem; height: 2.1rem; border-radius: 50%; background: rgba(255,255,255,.03); }
+.rotating-job-pause:hover { border-color: rgba(147,197,253,.4); background: rgba(37,99,235,.16); color: white; }
+
+/* Section transition horizon glows & interactive trade dock */
+.section-horizon-blue {
+  position: relative;
+}
+.section-horizon-blue::before {
+  content: "";
+  position: absolute;
+  inset-inline: 10%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(59,130,246,0.5), rgba(147,197,253,0.7), rgba(59,130,246,0.5), transparent);
+  box-shadow: 0 0 24px rgba(59,130,246,0.45);
+  pointer-events: none;
+}
+
+.section-horizon-amber {
+  position: relative;
+}
+.section-horizon-amber::before {
+  content: "";
+  position: absolute;
+  inset-inline: 10%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245,158,11,0.5), rgba(252,211,77,0.75), rgba(245,158,11,0.5), transparent);
+  box-shadow: 0 0 24px rgba(245,158,11,0.45);
+  pointer-events: none;
+}
+
+.trade-world-dock {
+  position: absolute;
+  left: 50%;
+  top: clamp(1rem, 3.2vw, 2.5rem);
+  z-index: 20;
+  display: flex;
+  max-width: min(92vw, 56rem);
+  align-items: center;
+  gap: 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px;
+  background: rgba(7,10,15,0.72);
+  padding: 0.3rem;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  transform: translateX(-50%);
+}
+.trade-world-dock::-webkit-scrollbar { display: none; }
+.trade-world-dock-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.38rem 0.78rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: rgba(255,255,255,0.62);
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+.trade-world-dock-btn:hover {
+  color: rgba(255,255,255,0.92);
+  background: rgba(255,255,255,0.05);
+}
+.trade-world-dock-btn.is-active {
+  color: #fff;
+  background: rgba(255,255,255,0.11);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16);
+}
+.trade-world-dock-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--dock-accent, #60a5fa);
+  box-shadow: 0 0 8px var(--dock-accent, #60a5fa);
+}
+
+@media (max-width: 1023px) {
+  .trade-world-dock {
+    top: auto;
+    bottom: 5.25rem;
+  }
+}
 
 @keyframes rotating-job-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
@@ -2665,4 +2761,16 @@ html.lenis, html.lenis body { height: auto; }
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Home employer block: background stays fixed while the content scrolls (desktop only;
+   phones and "reduce motion" scroll it normally, since fixed backgrounds jump on iOS). */
+.employer-parallax-bg {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: scroll;
+}
+@media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .employer-parallax-bg { background-attachment: fixed; }
 }
