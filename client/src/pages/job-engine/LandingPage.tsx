@@ -10,25 +10,27 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
-  type MotionValue,
 } from "framer-motion";
-import { EMPLOYER_FEATURES, EXAMPLE_JOBS, HOW_IT_WORKS_STEPS, type ExampleJob } from "../../utils/landingConfig";
+import { EMPLOYER_FEATURES } from "../../utils/landingConfig";
+import { useFeed, type ShowJob } from "../../lib/feed";
+import JobFinder from "../../components/JobFinder";
+import JobDraftBuilder from "../../components/JobDraftBuilder";
 import { SectorKey } from "../../types/sector.types";
 import { sectorsList } from "../../utils/sectorConfig";
-import { formatCurrency } from "../../utils/formatters";
 import { app, newTab, openApp } from "../../lib/links";
 import { photoSet } from "../../utils/media";
 import { scrollToY } from "../../lib/scroll";
 import JobSearch from "../../components/JobSearch";
 import {
   ArrowRight,
+  BarChart3,
+  Shield,
   ArrowUpRight,
   BadgeCheck,
   Briefcase,
@@ -36,7 +38,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Download,
   Factory,
   FileBadge,
   Flame,
@@ -87,16 +88,14 @@ const SECTOR_ROLE_COUNTS: Record<SectorKey, string> = {
 const HOME_SECTORS = sectorsList.slice(0, 6);
 /* Mood colours behind the gallery: [background, glow one, glow two]. Toned down so photos lead. */
 const HOME_SECTOR_MOODS = [
-  ["#0f0d09", "#92500f", "#c98a1c"],
-  ["#0d1015", "#46505e", "#7f8a99"],
-  ["#08121a", "#14587e", "#3a9bc4"],
-  ["#130e09", "#9a4318", "#cf7a40"],
-  ["#081411", "#1f6650", "#3fa98f"],
-  ["#100e17", "#553a91", "#8c78c4"],
+  ["#161410", "#92500f", "#c98a1c"],
+  ["#14171c", "#46505e", "#7f8a99"],
+  ["#0f1921", "#14587e", "#3a9bc4"],
+  ["#1a1510", "#9a4318", "#cf7a40"],
+  ["#0f1b18", "#1f6650", "#3fa98f"],
+  ["#17151e", "#553a91", "#8c78c4"],
 ] as const;
 
-const salary = (job: ExampleJob) =>
-  `${formatCurrency(job.salaryMin, job.currency)}–${formatCurrency(job.salaryMax, job.currency)}`;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /* ─── Comma-aware count-up for the facts bar (runs once) ─────────────────── */
@@ -156,7 +155,7 @@ const StatCard: React.FC<{
 };
 
 /* ─── Job orbit (drag, arrows, keyboard, pause) ──────────────────────────── */
-const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
+const RotatingJobShowcase: React.FC<{ jobs: ShowJob[]; live: boolean }> = ({ jobs, live }) => {
   const reduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [manualPause, setManualPause] = useState(false);
@@ -222,13 +221,16 @@ const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
     >
       {/* Quick sector jump pills above orbit */}
       <div className="site-container mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Jump to example role by sector">
-          {jobs.map((job, idx) => {
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Jump to a job by sector">
+          {jobs
+            .map((job, idx) => ({ job, idx }))
+            .filter(({ job }, i, all) => all.findIndex((x) => x.job.sector === job.sector) === i)
+            .map(({ job, idx }) => {
             const Icon = SECTOR_ICONS[job.sector] ?? Briefcase;
-            const isSelected = idx === activeIndex;
+            const isSelected = jobs[activeIndex]?.sector === job.sector;
             return (
               <button
-                key={job.id}
+                key={job.sector}
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
@@ -251,7 +253,7 @@ const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
       <div
         className={`rotating-job-stage ${dragging ? "is-dragging" : ""}`}
         aria-roledescription="carousel"
-        aria-label="Example jobs. Drag sideways or use arrow keys to browse."
+        aria-label={`${live ? "Open jobs" : "Example jobs"}. Drag sideways or use arrow keys to browse.`}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={(e) => endDrag(e)}
@@ -271,11 +273,11 @@ const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
                 aria-hidden={depth > 2}
                 tabIndex={depth > 2 ? -1 : 0}
                 aria-label={`${job.title}, ${job.employer}, ${job.state}. ${
-                  active ? "Open matching jobs" : "Show this job"
+                  active ? (live ? "Open this job" : "Open matching jobs") : "Show this job"
                 }`}
                 onClick={() => {
                   if (didDragRef.current) return;
-                  if (active) openApp(app.jobs({ sector: job.sector }));
+                  if (active) openApp(job.href);
                   else setActiveIndex(index);
                 }}
                 className={`rotating-job-card group ${active ? "is-active" : ""} ${depth > 2 ? "is-outside" : ""}`}
@@ -303,10 +305,10 @@ const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
                 <strong>{job.title}</strong>
                 <span className="rotating-job-card-company">{job.employer}</span>
                 <span className="rotating-job-card-quickfacts">
-                  <span>{salary(job)} / month</span>
                   <span>
-                    {job.experienceMin}–{job.experienceMax} yrs
+                    {job.pay} {job.per}
                   </span>
+                  <span>{job.experience}</span>
                 </span>
                 <span className="rotating-job-card-location">
                   <MapPin aria-hidden="true" /> {job.location}, {job.state}
@@ -352,238 +354,131 @@ const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
   );
 };
 
-/* ─── Sector gallery (scroll-driven depth + interactive active sector panel) ── */
-const HomeSectorDepthCard: React.FC<{
-  sector: (typeof HOME_SECTORS)[number];
-  index: number;
-  progress: MotionValue<number>;
-  active: boolean;
-  onSelect: () => void;
-}> = ({ sector, index, progress, active, onSelect }) => {
-  const Icon = SECTOR_ICONS[sector.key] ?? Briefcase;
-  const depth = useTransform(progress, (value) => index - value * (HOME_SECTORS.length - 1));
-  const z = useTransform(depth, (value) => -value * 540);
-  const x = useTransform(depth, (value) => (index % 2 ? 1 : -1) * Math.min(Math.max(value, 0), 4) * 28);
-  const y = useTransform(depth, (value) => value * 42);
-  const rotateY = useTransform(depth, (value) => (index % 2 ? -1 : 1) * Math.min(Math.max(value, 0), 4) * 3.5);
-  const opacity = useTransform(depth, (value) =>
-    value < 0 ? Math.max(0, 1 - Math.pow(Math.min(1, -value * 2), 4)) : Math.max(0.05, 1 - value * 0.24)
-  );
-  const side = index % 2 === 0 ? "is-left" : "is-right";
+/* ─── Sector bento: all six sectors visible at once, no scroll pinning or hidden slides ── */
+// Desktop: two rows of three with alternating widths (5·4·3 then 3·4·5 of 12 columns).
+const BENTO_SPANS = ["lg:col-span-5", "lg:col-span-4", "lg:col-span-3", "lg:col-span-3", "lg:col-span-4", "lg:col-span-5"];
+
+const HomeSectorBento: React.FC = () => {
+  // The section's glow takes the colours of the sector being hovered or focused (Mining by default).
+  const [mood, setMood] = useState(0);
+  const [bg, one, two] = HOME_SECTOR_MOODS[mood];
   return (
-    <motion.article
-      aria-current={active ? "true" : undefined}
-      className={`industry-depth-card ${side} ${active ? "is-active" : ""}`}
-      style={{ x, y, z, rotateY, opacity, zIndex: active ? 20 : HOME_SECTORS.length - index }}
-    >
-      <button type="button" onClick={onSelect} aria-label={`Show ${sector.label}`} className="industry-depth-visual">
-        <img
-          {...photoSet(SECTOR_PHOTOS[sector.key], "(min-width: 1024px) 420px, 70vw")}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="industry-depth-image"
-        />
-        <span className="industry-depth-scrim" aria-hidden="true" />
-        <span className="industry-depth-number">{pad(index + 1)}</span>
-        <span className="industry-depth-caption">
-          <Icon className="h-4 w-4" />
-          <span>
-            <strong>{sector.label}</strong>
-            <small>{SECTOR_ROLE_COUNTS[sector.key]}</small>
-          </span>
-        </span>
-      </button>
-      <div className="industry-depth-meta" aria-hidden={!active}>
-        <span className="industry-depth-meta-index">Sector {pad(index + 1)}</span>
-        <h3>{sector.label}</h3>
-        <p>{sector.jobCategories.slice(0, 3).join(" · ")}</p>
-        <div className="industry-depth-meta-stats">
-          <span>{SECTOR_ROLE_COUNTS[sector.key]}</span>
-          <span>{sector.jobCategories.length} trades</span>
+  <section
+    id="sectors"
+    aria-labelledby="sectors-heading"
+    className="sector-bento-section border-y border-white/[.07]"
+    style={{ "--glow-bg": bg, "--glow-one": two, "--glow-two": one } as React.CSSProperties}
+  >
+    <div className="site-container">
+      <header className="scroll-reveal flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <p className="eyebrow text-primary-light">6 sectors · 1,200+ roles</p>
+          <h2 id="sectors-heading" className="section-title mt-4">
+            Choose the worksite you know best
+          </h2>
         </div>
-        <a
-          tabIndex={active ? 0 : -1}
-          href={app.jobs({ sector: sector.key })}
-          {...newTab(app.jobs({ sector: sector.key }))}
-          className="industry-depth-meta-link"
-        >
-          See jobs <ArrowRight className="h-3.5 w-3.5" />
-        </a>
-      </div>
-    </motion.article>
-  );
-};
-
-const HomeSectorDepthGallery: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [activeSector, setActiveSector] = useState(0);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.45 });
-  const reduceMotion = useReducedMotion();
-  const progress = reduceMotion ? scrollYProgress : smoothProgress;
-
-  useMotionValueEvent(progress, "change", (value) => {
-    const next = Math.min(HOME_SECTORS.length - 1, Math.max(0, Math.round(value * (HOME_SECTORS.length - 1))));
-    setActiveSector((current) => (current === next ? current : next));
-  });
-
-  const mood = HOME_SECTOR_MOODS[activeSector];
-  const currentSector = HOME_SECTORS[activeSector];
-  const CurrentSectorIcon = SECTOR_ICONS[currentSector.key] ?? Factory;
-
-  const goToSector = (index: number) => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    const travel = Math.max(1, section.offsetHeight - window.innerHeight);
-    scrollToY(top + travel * (index / (HOME_SECTORS.length - 1)));
-  };
-
-  return (
-    <section ref={sectionRef} id="sectors" aria-labelledby="sectors-heading" className="industry-depth-section border-y border-white/[.07]">
-      <div
-        className="industry-depth-sticky"
-        style={{ "--mood-bg": mood[0], "--mood-one": mood[1], "--mood-two": mood[2] } as React.CSSProperties}
-      >
-        <div className="industry-depth-atmosphere" aria-hidden="true">
-          <span />
-          <span />
+        <div className="flex flex-col gap-3 lg:max-w-sm lg:items-end lg:text-right">
+          <p className="text-base leading-7 text-text-secondary">
+            Each sector has its own trades and certificates. Open one to see the jobs.
+          </p>
+          <a
+            href={app.jobs()}
+            {...newTab(app.jobs())}
+            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary-light transition-colors hover:text-white focus-ring"
+          >
+            <span>Browse all jobs</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+          </a>
         </div>
-        <div className="site-container industry-depth-layout">
-          <div className="industry-depth-copy">
-            <p className="audience-kicker">
-              <Factory className="h-3.5 w-3.5" />
-              Six industrial sectors · 1,200+ roles
-            </p>
-            <h2 id="sectors-heading">Choose the worksite you know best</h2>
-            <p className="industry-depth-intro">
-              Each sector has its own trades and certificates. Scroll or pick a sector below to inspect roles in seconds.
-            </p>
+      </header>
 
-            {/* Interactive Sector Quick-Pills */}
-            <div className="mt-5 hidden flex-wrap gap-1.5 sm:flex" role="tablist" aria-label="Quick select sector">
-              {HOME_SECTORS.map((sec, idx) => {
-                const SecIcon = SECTOR_ICONS[sec.key] ?? Factory;
-                const isSelected = idx === activeSector;
-                return (
-                  <button
-                    key={sec.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => goToSector(idx)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 focus-ring ${
-                      isSelected
-                        ? "border-white/35 bg-white/15 text-white shadow-[0_4px_20px_rgba(0,0,0,0.35)]"
-                        : "border-white/10 bg-black/25 text-white/60 hover:border-white/25 hover:text-white"
-                    }`}
-                  >
-                    <SecIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{sec.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Live Active Sector Spotlight Card (Desktop) */}
-            <div className="mt-5 hidden max-w-md lg:block">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentSector.key}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                  className="rounded-[14px] border border-white/12 bg-black/35 p-4 backdrop-blur-md"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white">
-                        <CurrentSectorIcon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">
-                          {SECTOR_ROLE_COUNTS[currentSector.key]} · Sector {pad(activeSector + 1)}/{pad(HOME_SECTORS.length)}
-                        </p>
-                        <p className="text-sm font-bold text-white">{currentSector.label}</p>
-                      </div>
-                    </div>
-                    <a
-                      href={app.jobs({ sector: currentSector.key })}
-                      {...newTab(app.jobs({ sector: currentSector.key }))}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.07] px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/15"
-                    >
-                      <span>Open jobs</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {currentSector.jobCategories.slice(0, 4).map((trade) => (
-                      <a
-                        key={trade}
-                        href={app.jobsFor(trade)}
-                        {...newTab(app.jobsFor(trade))}
-                        className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-white/75 transition-colors hover:border-white/25 hover:text-white"
-                      >
-                        {trade}
-                      </a>
-                    ))}
-                  </div>
-                  <p className="mt-2.5 flex items-center gap-1.5 truncate text-[11px] text-white/55">
-                    <FileBadge className="h-3.5 w-3.5 shrink-0 text-primary-light" aria-hidden="true" />
-                    <span className="truncate">Key cert: {currentSector.certifications[0]}</span>
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <div className="industry-depth-chapter">
-              <span>{pad(activeSector + 1)}</span>
-              <i />
-              <span>{pad(HOME_SECTORS.length)}</span>
-            </div>
-          </div>
-
-          <div className="industry-depth-stage" aria-label="Sector gallery. Scroll to move through sectors.">
-            <div className="industry-depth-stack">
-              {HOME_SECTORS.map((sector, index) => (
-                <HomeSectorDepthCard
-                  key={sector.key}
-                  sector={sector}
-                  index={index}
-                  progress={progress}
-                  active={index === activeSector}
-                  onSelect={() => goToSector(index)}
+      <ul role="list" className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-12 lg:grid-rows-[repeat(2,minmax(0,19rem))]">
+        {HOME_SECTORS.map((sector, i) => {
+          const Icon = SECTOR_ICONS[sector.key] ?? Factory;
+          const href = app.jobs({ sector: sector.key });
+          return (
+            <li
+              key={sector.key}
+              className={`scroll-reveal ${BENTO_SPANS[i]}`}
+              style={{ transitionDelay: `${(i % 3) * 90}ms`, "--sector-tint": HOME_SECTOR_MOODS[i][2] } as React.CSSProperties}
+            >
+              <a
+                href={href}
+                {...newTab(href)}
+                className="sector-bento-tile group focus-ring"
+                onMouseEnter={() => setMood(i)}
+                onFocus={() => setMood(i)}
+              >
+                <img
+                  {...photoSet(SECTOR_PHOTOS[sector.key], "(min-width: 1024px) 40vw, 50vw")}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="sector-bento-img"
                 />
-              ))}
-            </div>
-            <div className="industry-depth-progress" role="navigation" aria-label="Sectors">
-              {HOME_SECTORS.map((sector, index) => (
-                <button
-                  key={sector.key}
-                  type="button"
-                  aria-label={`Go to ${sector.label}`}
-                  aria-current={index === activeSector ? "step" : undefined}
-                  onClick={() => goToSector(index)}
-                >
-                  <span className={index === activeSector ? "is-active" : ""} />
-                </button>
-              ))}
-            </div>
-            <span className="industry-depth-scroll-hint">
-              Scroll to see each sector <ArrowRight className="h-3 w-3 rotate-90" />
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
+                <span className="sector-bento-scrim" aria-hidden="true" />
+
+                <span className="sector-bento-top">
+                  <span className="sector-bento-icon" aria-hidden="true">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="sector-bento-count">{SECTOR_ROLE_COUNTS[sector.key]}</span>
+                </span>
+
+                <span className="sector-bento-body">
+                  <span className="sector-bento-index">{pad(i + 1)}</span>
+                  <strong className="sector-bento-name">{sector.label}</strong>
+                  <span className="sector-bento-trades">{sector.jobCategories.slice(0, 3).join(" · ")}</span>
+                  <span className="sector-bento-more">
+                    <span className="sector-bento-cert">
+                      <FileBadge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      {sector.certifications[0]}
+                    </span>
+                    <span className="sector-bento-cta">
+                      See jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
   );
 };
+
+const MAIN_STEPS = [
+  {
+    step: "01",
+    title: "Create your skill profile",
+    desc: "Register as a blue-collar worker. Add your trade, certifications, and work experience. Takes less than 5 minutes.",
+    icon: BadgeCheck,
+    colorClass: "text-primary",
+    bgClass: "bg-primary/10 border-primary/25",
+  },
+  {
+    step: "02",
+    title: "Search & filter live jobs",
+    desc: "Browse openings across Mining, Shipping, Petroleum, Logistics, Aluminium, and Automotive EV sectors — by state, national, or international tier.",
+    icon: Search,
+    colorClass: "text-amber-400",
+    bgClass: "bg-amber-400/10 border-amber-400/25",
+  },
+  {
+    step: "03",
+    title: "Apply & get hired fast",
+    desc: "One-tap application. Track your status — Applied, Shortlisted, Interview Scheduled, Offer Extended, or Hired.",
+    icon: CheckCircle2,
+    colorClass: "text-emerald-400",
+    bgClass: "bg-emerald-400/10 border-emerald-400/25",
+  },
+];
 
 const FACTS = [
   { label: "Active job roles", sublabel: "Across 6 core sectors", value: "1,200+", icon: Briefcase },
-  { label: "Verified employers", sublabel: "Plants, mines & ports", value: "350+", icon: Factory },
+  { label: "Approved employers", sublabel: "Plants, mines & ports", value: "350+", icon: Factory },
   { label: "Skilled workers", sublabel: "Odisha · India · Global", value: "18,500+", icon: Users },
   { label: "Fees for workers", sublabel: "Free for workers", value: "₹0", icon: WalletCards },
 ];
@@ -591,16 +486,20 @@ const FACTS = [
 /* ══════════════════════════════════════════════════════════════════════════
    PAGE
 ══════════════════════════════════════════════════════════════════════════ */
+/** Screens that get the portal intro + zoom. */
+const ZOOM_QUERY = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+
 export const LandingPage: React.FC = () => {
-  const [zoomEnabled, setZoomEnabled] = useState(false);
+  const [zoomEnabled, setZoomEnabled] = useState(() => window.matchMedia(ZOOM_QUERY).matches);
   const statsRef = useRef<HTMLElement>(null);
   const [statsVisible, setStatsVisible] = useState(false);
   const heroZoomRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const { jobs: showJobs, live } = useFeed();
 
   /* The zoom (and the globe video under it) only runs on larger screens. */
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const media = window.matchMedia(ZOOM_QUERY);
     const sync = () => setZoomEnabled(media.matches);
     sync();
     media.addEventListener("change", sync);
@@ -609,8 +508,25 @@ export const LandingPage: React.FC = () => {
 
   const { scrollYProgress: heroZoomProgress } = useScroll({ target: heroZoomRef, offset: ["start start", "end end"] });
   const heroProgress = useSpring(heroZoomProgress, { stiffness: 130, damping: 28, mass: 0.22 });
-  const foregroundScale = useTransform(heroProgress, [0, 0.75], [1, 1.6]);
-  const foregroundOpacity = useTransform(heroProgress, [0.15, 0.75], [1, 0]);
+  /* Same motion as the original landing: zoom through the portal into the globe, then the hero appears. */
+  const foregroundScale = useTransform(heroProgress, [0, 0.5], [1, 2]);
+  const foregroundZ = useTransform(heroProgress, [0, 0.5], [0, 350]);
+  const contentOpacity = useTransform(heroProgress, [0.58, 0.68], [0, 1]);
+  const contentY = useTransform(heroProgress, [0.58, 0.68], [22, 0]);
+  const cueOpacity = useTransform(heroProgress, [0, 0.08], [1, 0]);
+  const [heroRevealed, setHeroRevealed] = useState(false);
+  useMotionValueEvent(heroProgress, "change", (v) => {
+    const next = v >= 0.6;
+    setHeroRevealed((cur) => (cur === next ? cur : next));
+  });
+
+  /** Jump past the intro, straight to the search. */
+  const revealHero = () => {
+    const shell = heroZoomRef.current;
+    if (!shell) return;
+    const travel = shell.offsetHeight - shell.querySelector<HTMLElement>(".home-zoom-hero-sticky")!.offsetHeight;
+    scrollToY(shell.getBoundingClientRect().top + window.scrollY + travel * 0.7);
+  };
 
   useEffect(() => {
     const el = statsRef.current;
@@ -647,7 +563,8 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="premium-landing flex flex-col overflow-x-clip bg-background text-text-primary">
-      {/* ═══ HERO: worksite photo zooms away into the globe ═══ */}
+      {/* ═══ HERO: desktop opens on the "We Create The Future" portal, zooms into the globe, then shows search.
+          Phones and reduced motion get the plain hero with the steel photo. ═══ */}
       <div ref={heroZoomRef} className={`home-zoom-hero-shell ${zoomEnabled ? "is-zooming" : ""}`}>
         <div className="home-zoom-hero-sticky">
           {zoomEnabled && (
@@ -661,12 +578,22 @@ export const LandingPage: React.FC = () => {
           <motion.div
             aria-hidden="true"
             className="home-zoom-hero-foreground"
-            style={zoomEnabled && !reduceMotion ? { scale: foregroundScale, opacity: foregroundOpacity } : undefined}
+            style={zoomEnabled ? { scale: foregroundScale, z: foregroundZ } : undefined}
           >
-            <img {...photoSet("steel-pour", "100vw")} alt="" decoding="async" />
+            {zoomEnabled ? (
+              <img src="/media/photos/intro-portal.webp" alt="" decoding="async" fetchPriority="high" className="is-intro" />
+            ) : (
+              <img {...photoSet("steel-pour", "100vw")} alt="" decoding="async" />
+            )}
           </motion.div>
 
-          <div className="home-zoom-hero-content">
+          <motion.div
+            className={`home-zoom-hero-content ${zoomEnabled ? "is-staged" : ""} ${!zoomEnabled || heroRevealed ? "is-interactive" : ""}`}
+            style={zoomEnabled ? { opacity: contentOpacity, y: contentY } : undefined}
+            onFocus={() => {
+              if (zoomEnabled && !heroRevealed) revealHero();
+            }}
+          >
             <div className="site-container grid w-full items-center gap-10 py-8 xl:grid-cols-[minmax(0,1fr)_390px]">
               <motion.div
                 initial={reduceMotion ? false : { opacity: 0, y: 18 }}
@@ -720,7 +647,7 @@ export const LandingPage: React.FC = () => {
                 className="hidden xl:block"
                 aria-label="Featured openings"
               >
-                <div className="overflow-hidden rounded-[14px] border border-white/[0.12] bg-[#0c0e13]/[0.92] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+                <div className="overflow-hidden rounded-[14px] border border-white/[0.12] bg-[#13151a]/[0.92] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
                   <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Featured openings</p>
                     <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-emerald-300">
@@ -729,13 +656,13 @@ export const LandingPage: React.FC = () => {
                     </span>
                   </div>
                   <div className="divide-y divide-white/[0.07]">
-                    {EXAMPLE_JOBS.slice(0, 3).map((job) => {
+                    {showJobs.slice(0, 3).map((job) => {
                       const Icon = SECTOR_ICONS[job.sector];
                       return (
                         <a
                           key={job.id}
-                          href={app.jobs({ sector: job.sector })}
-                          {...newTab(app.jobs({ sector: job.sector }))}
+                          href={job.href}
+                          {...newTab(job.href)}
                           className="group flex items-center gap-3.5 px-5 py-4 transition-colors duration-150 hover:bg-white/[0.04]"
                         >
                           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] bg-white/[0.06] text-white/75 transition-colors group-hover:bg-primary group-hover:text-white">
@@ -752,7 +679,7 @@ export const LandingPage: React.FC = () => {
                               {job.location}, {job.state}
                             </span>
                             <span className="mt-1 inline-block font-mono text-xs font-medium text-accent">
-                              {salary(job)} / mo
+                              {job.pay} {job.per === "/ day" ? "/ day" : "/ mo"}
                             </span>
                           </span>
                           <ChevronRight
@@ -777,7 +704,22 @@ export const LandingPage: React.FC = () => {
                 </div>
               </motion.aside>
             </div>
-          </div>
+          </motion.div>
+
+          {zoomEnabled && (
+            <motion.button
+              type="button"
+              onClick={revealHero}
+              style={{ opacity: cueOpacity }}
+              className={`home-intro-cue focus-ring ${heroRevealed ? "pointer-events-none" : ""}`}
+              tabIndex={heroRevealed ? -1 : 0}
+            >
+              <span className="home-intro-cue-mouse" aria-hidden="true">
+                <span />
+              </span>
+              <span className="home-intro-cue-label">Scroll to explore jobs</span>
+            </motion.button>
+          )}
         </div>
       </div>
 
@@ -785,7 +727,7 @@ export const LandingPage: React.FC = () => {
       <section
         ref={statsRef}
         aria-label="IndustriaLink at a glance"
-        className="section-horizon-blue border-y border-white/[0.08] bg-[#0c0f14]"
+        className="section-horizon-blue border-y border-white/[0.08]"
       >
         <div className="site-container py-9 sm:py-10">
           <dl className="grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-4 md:gap-y-0">
@@ -796,7 +738,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      <HomeSectorDepthGallery />
+      <HomeSectorBento />
 
       {/* ═══ EXAMPLE JOBS ═══ */}
       <section
@@ -827,65 +769,83 @@ export const LandingPage: React.FC = () => {
               <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
           </header>
-          <RotatingJobShowcase jobs={EXAMPLE_JOBS} />
+          <RotatingJobShowcase jobs={showJobs.slice(0, 8)} live={live} />
         </div>
       </section>
 
-      {/* ═══ HOW IT WORKS ═══ */}
-      <section aria-labelledby="how-it-works-heading" className="bg-background py-20 sm:py-24">
+      {/* ═══ 3-TAP JOB FINDER ═══ */}
+      <section aria-labelledby="finder-heading" className="border-b border-white/[0.055] py-16 sm:py-20" id="find-your-job">
         <div className="site-container">
-          <header className="scroll-reveal mb-12 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <span className="eyebrow border-primary/25 bg-primary/10 text-primary-light">How it works</span>
-              <h2 id="how-it-works-heading" className="section-title mt-4">
-                Get hired in 3 steps
-              </h2>
-              <p className="mt-3 max-w-xl text-base leading-7 text-text-secondary">
-                Made for workers on a phone: quick sign-up, focused search, one-tap apply.
-              </p>
-            </div>
-            <Link
-              to="/for-employees"
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary-light transition-colors hover:text-blue-300 focus-ring"
+          <header className="scroll-reveal mb-7 max-w-2xl">
+            <span className="eyebrow border-primary/25 bg-primary/10 text-primary-light">
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              3 taps, no typing
+            </span>
+            <h2 id="finder-heading" className="section-title mt-4">
+              Which jobs fit you?
+            </h2>
+            <p className="mt-2 text-base text-text-secondary">
+              Answer three questions and see open jobs that match. Then save them to a free profile.
+            </p>
+          </header>
+          <div className="scroll-reveal">
+            <JobFinder />
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ HOW IT WORKS: same design and background as the original landing ═══ */}
+      <section aria-labelledby="how-it-works-heading" className="py-20 sm:py-28">
+        <div className="site-container">
+          <header className="mb-12 max-w-2xl scroll-reveal">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-3 py-1 text-xs font-semibold tracking-[0.03em] text-emerald-400">
+              Simple process
+            </span>
+            <h2
+              id="how-it-works-heading"
+              className="mt-4 font-sans text-3xl font-bold tracking-[-0.035em] text-text-primary [font-stretch:100%] sm:text-4xl"
             >
-              <span>See full worker guide</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
+              Get hired in 3 steps
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
+              Designed for workers at the site gate — fast registration, targeted search, one-tap apply.
+            </p>
           </header>
 
-          {/* Steps as a timeline: number on a line, then the text. */}
-          <ol role="list" className="relative grid gap-10 lg:grid-cols-3 lg:gap-8">
-            <span aria-hidden="true" className="absolute left-[23px] top-6 bottom-6 w-px bg-white/[0.12] lg:inset-x-6 lg:bottom-auto lg:left-6 lg:top-[23px] lg:h-px lg:w-auto" />
-            {HOW_IT_WORKS_STEPS.map((step, i) => {
-              const Icon = [UserRound, Search, CheckCircle2][i];
+          <ol role="list" className="grid overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#101319] lg:grid-cols-3">
+            {MAIN_STEPS.map((step, i) => {
+              const Icon = step.icon;
               return (
                 <li
                   key={step.step}
-                  className="scroll-reveal relative grid grid-cols-[48px_1fr] gap-5 lg:grid-cols-1"
-                  style={{ transitionDelay: `${i * 120}ms` }}
+                  className="scroll-reveal relative flex flex-col gap-5 overflow-hidden border-b border-white/[0.08] p-7 transition hover:bg-white/[0.025] last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
+                  style={{ transitionDelay: `${(i + 1) * 150}ms` }}
                 >
-                  <span className="relative z-10 grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-background font-mono text-sm font-semibold text-white">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-2 -top-4 select-none font-sans text-[96px] font-bold leading-none tabular-nums text-white/[0.035] [font-stretch:100%]"
+                  >
                     {step.step}
                   </span>
-                  <div className="lg:pr-6">
-                    <h3 className="flex items-center gap-2.5 text-xl font-semibold text-text-primary">
-                      <Icon className="h-5 w-5 text-primary-light" aria-hidden="true" />
-                      {step.title}
-                    </h3>
-                    <p className="mt-2 max-w-sm text-base leading-7 text-text-secondary">{step.desc}</p>
+                  <div className={`relative flex h-14 w-14 items-center justify-center rounded-[16px] border ${step.bgClass}`}>
+                    <Icon className={`h-7 w-7 ${step.colorClass}`} aria-hidden="true" />
+                  </div>
+                  <div className="relative">
+                    <span className="text-[11px] font-semibold text-text-muted">Step {step.step}</span>
+                    <h3 className="mt-2 font-sans text-lg font-bold text-text-primary [font-stretch:100%]">{step.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-text-secondary">{step.desc}</p>
                   </div>
                 </li>
               );
             })}
           </ol>
 
-          <div className="scroll-reveal mt-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <div className="mt-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center scroll-reveal">
             <a href={app.workerSignUp()} {...newTab(app.workerSignUp())} className="btn-primary focus-ring">
-              <span>Create free profile</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Register as Worker <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a href={app.jobs()} {...newTab(app.jobs())} className="btn-secondary focus-ring">
-              Browse without an account
+              Browse without account
             </a>
           </div>
         </div>
@@ -894,7 +854,7 @@ export const LandingPage: React.FC = () => {
       {/* ═══ EMPLOYER BLOCK ═══ */}
       <section
         aria-labelledby="employer-heading"
-        className="section-horizon-amber relative overflow-hidden border-y border-amber-500/20 bg-[#0B0803] py-20 sm:py-24"
+        className="section-horizon-amber relative overflow-hidden border-y border-amber-500/20 bg-[#0f1115] py-20 sm:py-24"
       >
         {/* Fixed background: the photo stays put while the section scrolls over it (desktop). */}
         <div
@@ -902,8 +862,8 @@ export const LandingPage: React.FC = () => {
           className="employer-parallax-bg absolute inset-0 opacity-45"
           style={{ backgroundImage: "url('/media/photos/employer-workers-1600.jpg')" }}
         />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0B0803]/88 via-[#0B0803]/78 to-[#0B0803]/28" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0B0803]/35 via-transparent to-[#0B0803]/25" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0f1115]/88 via-[#0f1115]/70 to-[#0f1115]/20" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,#0f1115_0%,transparent_22%,transparent_78%,#0f1115_100%)]" />
 
         <div className="site-container relative">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
@@ -946,26 +906,10 @@ export const LandingPage: React.FC = () => {
 
             <div className="scroll-reveal-right grid gap-4 sm:grid-cols-2">
               {[
-                {
-                  icon: Users,
-                  title: "Worker profiles",
-                  text: "Each profile shows trade, certificates and work history.",
-                },
-                {
-                  icon: Globe,
-                  title: "Odisha, India or abroad",
-                  text: "Choose where each job is shown with one posting.",
-                },
-                {
-                  icon: CheckCircle2,
-                  title: "One applicant list",
-                  text: "Shortlist and move applicants from your dashboard.",
-                },
-                {
-                  icon: Download,
-                  title: "Export when needed",
-                  text: "Download your shortlist as a spreadsheet.",
-                },
+                { icon: Shield, title: "Verified Workers", text: "Every profile shows trade, certifications, and work history." },
+                { icon: Globe, title: "3-Tier Reach", text: "Target Odisha, national India, or global markets with one posting." },
+                { icon: Users, title: "Applicant Pipeline", text: "Score, rank, and message applicants directly from your dashboard." },
+                { icon: BarChart3, title: "Compliance Ready", text: "Download applicant data, manage documentation, export CSV reports." },
               ].map(({ icon: Icon, title, text }, idx) => (
                 <div
                   key={title}
@@ -986,10 +930,31 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* ═══ EMPLOYERS: START A JOB POST HERE ═══ */}
+      <section aria-labelledby="draft-heading" className="border-b border-amber-500/15 py-16 sm:py-20" id="post-a-job">
+        <div className="site-container">
+          <header className="scroll-reveal mb-7 max-w-2xl">
+            <span className="eyebrow border-amber-400/30 bg-amber-400/10 text-amber-300">
+              <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+              For employers · try it now
+            </span>
+            <h2 id="draft-heading" className="section-title mt-4 text-white">
+              Write your job post in a minute.
+            </h2>
+            <p className="mt-2 text-base text-white/70">
+              Fill in the basics and watch the preview. It carries over to the app, so you don’t type it twice.
+            </p>
+          </header>
+          <div className="scroll-reveal">
+            <JobDraftBuilder />
+          </div>
+        </div>
+      </section>
+
       {/* ═══ CLOSING ═══ */}
       <section
         aria-labelledby="cta-heading"
-        className="section-horizon-blue relative overflow-hidden border-t border-white/[0.08] bg-[#05070E] py-20 sm:py-24"
+        className="section-horizon-blue relative overflow-hidden border-t border-white/[0.08] py-20 sm:py-24"
       >
         <div
           aria-hidden="true"

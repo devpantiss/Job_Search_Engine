@@ -9,7 +9,8 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { ArrowRight, ArrowUpRight, HardHat, Menu, X } from "lucide-react";
 import { FOOTER_COLUMNS } from "../utils/landingConfig";
 import { sectorsList } from "../utils/sectorConfig";
-import { app, newTab } from "../lib/links";
+import { app, installAppLangLinks, newTab } from "../lib/links";
+import AppLanguagePicker from "../components/AppLanguagePicker";
 import { scrollToSection, scrollToY, startSmoothScroll } from "../lib/scroll";
 
 const NAV_LINKS = [
@@ -54,6 +55,7 @@ export const PublicLayout: React.FC = () => {
   const scaleX = useSpring(scrollYProgress, { stiffness: 130, damping: 28, restDelta: 0.001 });
 
   useEffect(() => startSmoothScroll(), []);
+  useEffect(() => installAppLangLinks(), []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -126,7 +128,7 @@ export const PublicLayout: React.FC = () => {
       <header
         className={`sticky top-0 z-40 select-none transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
           scrolled
-            ? "border-b border-white/[0.08] bg-[#0B0E14]/90 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
+            ? "border-b border-white/[0.08] bg-[#12151b]/90 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
             : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -163,6 +165,7 @@ export const PublicLayout: React.FC = () => {
           </nav>
 
           <div className="hidden items-center gap-2.5 md:flex">
+            <AppLanguagePicker />
             <a
               href={app.signIn(onEmployer ? "employer" : "worker")}
               {...newTab(app.signIn(onEmployer ? "employer" : "worker"))}
@@ -214,7 +217,7 @@ export const PublicLayout: React.FC = () => {
         ref={drawerRef}
         id="mobile-nav"
         aria-label="Mobile navigation"
-        className={`fixed right-0 top-0 z-50 flex h-full w-[min(320px,90vw)] flex-col border-l border-white/10 bg-[#0D1017]/95 shadow-elevated backdrop-blur-md transition-transform duration-300 ease-out-expo md:hidden ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-[min(320px,90vw)] flex-col border-l border-white/10 bg-[#14171e]/95 shadow-elevated backdrop-blur-md transition-transform duration-300 ease-out-expo md:hidden ${
           mobileOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -255,6 +258,10 @@ export const PublicLayout: React.FC = () => {
 
         <div className="mx-4 border-t border-white/[0.08]" />
 
+        <div className="px-4 pt-4">
+          <AppLanguagePicker variant="list" />
+        </div>
+
         <div className="flex flex-col gap-2 px-4 py-4">
           <a
             href={app.workerSignUp()}
@@ -292,7 +299,7 @@ export const PublicLayout: React.FC = () => {
         </motion.div>
       </main>
 
-      <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#06080C] pb-10 pt-16">
+      <footer className="relative overflow-hidden border-t border-white/[0.08] pb-10 pt-16">
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-x-0 top-0 h-px ${

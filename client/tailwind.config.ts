@@ -6,10 +6,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#0A0C10",
-        surface: "#111318",
-        elevated: "#1A1D26",
-        border: "#2A2D3A",
+        background: "#0F1115",
+        surface: "#181B22",
+        elevated: "#21252F",
+        border: "#323745",
         // Same brand as the dashboard: cobalt blue + safety yellow.
         primary: {
           DEFAULT: "#2454E6",
