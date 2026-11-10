@@ -184,7 +184,7 @@ const employeeSectorWorlds = [
     body: "Work in plants, projects and utilities where safe electrical systems matter.",
     background: "electrician",
     images: ["panel-technician", "refinery", "electrician", "construction"],
-    accent: "#fbbf24",
+    accent: "#f6c544",
   },
   {
     name: "CNC Operator",
@@ -196,7 +196,7 @@ const employeeSectorWorlds = [
     body: "Turn drawings into exact parts for automotive and engineering plants.",
     background: "cnc",
     images: ["cnc", "car-plant", "machine-operator", "assembly-line"],
-    accent: "#60a5fa",
+    accent: "#7da2ff",
   },
   {
     name: "Fitter",
@@ -386,7 +386,7 @@ function FAQSection({ audience }: { audience: Audience }) {
       <div className="audience-container grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
         <div>
           <SectionHeader eyebrow="Questions" title="Straight answers." body="What people ask us most before they start." />
-          <label className="mt-8 flex max-w-sm items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white/60 transition-colors focus-within:border-primary/50 focus-within:bg-white/[0.06]">
+          <label className="mt-8 flex max-w-sm items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.04] px-4 py-3 text-white/60 transition-colors focus-within:border-primary/50 focus-within:bg-white/[0.06]">
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="sr-only">Search questions</span>
             <input
@@ -409,7 +409,7 @@ function FAQSection({ audience }: { audience: Audience }) {
         </div>
         <div className="space-y-3">
           {items.length === 0 && (
-            <p className="rounded-2xl border border-white/[0.08] px-6 py-5 text-base text-white/70">
+            <p className="rounded-[14px] border border-white/[0.08] px-6 py-5 text-base text-white/70">
               No question matches “{query}”.{" "}
               <a
                 className="font-semibold text-white underline"
@@ -427,7 +427,7 @@ function FAQSection({ audience }: { audience: Audience }) {
               <motion.div
                 {...reveal}
                 key={question}
-                className={`overflow-hidden rounded-2xl border transition-colors duration-200 ${
+                className={`overflow-hidden rounded-[14px] border transition-colors duration-200 ${
                   isOpen
                     ? "border-white/20 bg-white/[0.055]"
                     : "border-white/[0.08] bg-white/[0.025] hover:border-white/14"
@@ -523,7 +523,7 @@ function EmployeeHero() {
           <a
             href={app.jobs()}
             {...newTab(app.jobs())}
-            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-bold text-white shadow-glow transition-all hover:-translate-y-0.5 hover:bg-primary-hover focus-ring"
+            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-bold text-white transition-all hover:bg-primary-hover focus-ring"
           >
             <span>Find jobs</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -531,7 +531,7 @@ function EmployeeHero() {
           <a
             href={app.workerSignUp()}
             {...newTab(app.workerSignUp())}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-black/25 px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white/[0.08] focus-ring"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-black/25 px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:bg-white/[0.08] focus-ring"
           >
             Create your free profile
           </a>
@@ -581,7 +581,7 @@ function EmployerHero() {
             <a
               href={app.employerSignUp()}
               {...newTab(app.employerSignUp())}
-              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-[#15100a] shadow-[0_0_24px_rgba(245,158,11,0.3)] transition-all hover:-translate-y-0.5 hover:bg-amber-400 focus-ring"
+              className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-[#15100a] transition-all hover:bg-amber-400 focus-ring"
             >
               <span>Post a job</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -589,7 +589,7 @@ function EmployerHero() {
             <a
               href={contactLink("I’d like a demo of IndustriaLink for hiring")}
               {...newTab(contactLink("I’d like a demo of IndustriaLink for hiring"))}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/25 px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white/[0.08] focus-ring"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/25 px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:bg-white/[0.08] focus-ring"
             >
               Book a demo
             </a>
@@ -1618,7 +1618,7 @@ function JobsMarquee() {
           <article
             key={`${job.id}-${i}`}
             aria-hidden={i >= cards.length}
-            className="group w-[300px] shrink-0 rounded-3xl border border-white/[.08] bg-[#101319] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-[0_20px_50px_rgba(0,0,0,0.45)] sm:w-[360px]"
+            className="group w-[300px] shrink-0 rounded-[16px] border border-white/[.08] bg-[#101319] p-5 transition-all duration-300 hover:border-primary/35 hover:shadow-[0_20px_50px_rgba(0,0,0,0.45)] sm:w-[360px]"
           >
             <div className="flex items-start justify-between">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[.04] transition-colors group-hover:border-primary/30 group-hover:bg-primary/15">
@@ -1829,7 +1829,7 @@ function EmployeePhone() {
               key={activeScreen.badge}
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="absolute -right-24 top-24 hidden rounded-xl border border-white/12 bg-[#151922]/95 px-3.5 py-2.5 text-xs font-semibold text-white shadow-xl backdrop-blur-xl sm:flex sm:items-center"
+              className="absolute -right-24 top-24 hidden rounded-xl border border-white/12 bg-[#151922]/95 px-3.5 py-2.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md sm:flex sm:items-center"
             >
               <Bell className="mr-2 inline h-3.5 w-3.5 text-blue-300" />
               {activeScreen.badge}
@@ -1857,7 +1857,7 @@ function EmployeePhone() {
                   onClick={() => setScreenIndex(idx)}
                   className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-all focus-ring ${
                     selected
-                      ? "border-primary-light/50 bg-primary/20 text-white shadow-[0_0_20px_rgba(37,99,235,0.25)]"
+                      ? "border-primary-light/50 bg-primary/20 text-white"
                       : "border-white/10 bg-white/[0.03] text-white/65 hover:border-white/20 hover:text-white"
                   }`}
                 >
@@ -1871,7 +1871,7 @@ function EmployeePhone() {
             <a
               href={app.workerSignUp()}
               {...newTab(app.workerSignUp())}
-              className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-white shadow-glow transition-all hover:-translate-y-0.5 hover:bg-primary-hover focus-ring"
+              className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-white transition-all hover:bg-primary-hover focus-ring"
             >
               <span>Create free profile</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -2031,7 +2031,7 @@ function StickyNav({ audience }: { audience: Audience }) {
   return (
     <nav
       aria-label="Page sections"
-      className="sticky top-16 z-30 border-b border-white/[.08] bg-[#090b0f]/90 backdrop-blur-2xl"
+      className="sticky top-16 z-30 border-b border-white/[.08] bg-[#090b0f]/90 backdrop-blur-md"
     >
       <div className="audience-container flex h-12 items-center gap-1 overflow-x-auto scrollbar-none">
         {links.map(([label, id]) => {
@@ -2055,7 +2055,7 @@ function StickyNav({ audience }: { audience: Audience }) {
                 <motion.span
                   layoutId="audience-sticky-nav-indicator"
                   transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  className="absolute inset-x-2.5 -bottom-[9px] h-[2px] rounded-full bg-[var(--audience-accent)] shadow-[0_0_10px_var(--audience-accent)]"
+                  className="absolute inset-x-2.5 -bottom-[9px] h-[2px] rounded-full bg-[var(--audience-accent)]"
                   aria-hidden="true"
                 />
               )}
@@ -2128,8 +2128,8 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
         <div
           className={`absolute inset-0 ${
             isEmployer
-              ? "bg-[radial-gradient(circle_at_50%_100%,rgba(245,158,11,.14),transparent_55%)]"
-              : "bg-[radial-gradient(circle_at_50%_100%,rgba(37,99,235,.16),transparent_55%)]"
+              ? "bg-[radial-gradient(circle_at_50%_100%,rgba(242,180,24,.14),transparent_55%)]"
+              : "bg-[radial-gradient(circle_at_50%_100%,rgba(36,84,230,.16),transparent_55%)]"
           }`}
           aria-hidden="true"
         />
@@ -2147,10 +2147,10 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
             <a
               href={isEmployer ? app.employerSignUp() : app.jobs()}
               {...newTab(isEmployer ? app.employerSignUp() : app.jobs())}
-              className={`group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-base font-bold transition-all hover:-translate-y-0.5 focus-ring ${
+              className={`group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-base font-bold transition-all focus-ring ${
                 isEmployer
-                  ? "bg-accent text-black shadow-[0_0_28px_rgba(245,158,11,0.3)] hover:bg-amber-400"
-                  : "bg-primary text-white shadow-glow hover:bg-primary-hover"
+                  ? "bg-accent text-black hover:bg-amber-400"
+                  : "bg-primary text-white hover:bg-primary-hover"
               }`}
             >
               <span>{isEmployer ? "Post a job" : "Find jobs"}</span>
@@ -2159,7 +2159,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
             <a
               href={isEmployer ? contactLink("I’d like a demo of IndustriaLink for hiring") : app.workerSignUp()}
               {...newTab(isEmployer ? contactLink("I’d like a demo of IndustriaLink for hiring") : app.workerSignUp())}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[.04] px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white/[.08] focus-ring"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[.04] px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:bg-white/[.08] focus-ring"
             >
               {isEmployer ? "Book a demo" : "Create profile"}
             </a>
@@ -2176,7 +2176,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             onClick={() => scrollToY(0)}
-            className="fixed bottom-8 right-6 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#171a21]/90 text-white shadow-xl backdrop-blur-xl transition-transform hover:-translate-y-0.5 focus-ring lg:flex"
+            className="fixed bottom-8 right-6 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#171a21]/90 text-white shadow-xl backdrop-blur-md transition-transform focus-ring lg:flex"
             aria-label="Back to top"
           >
             <ArrowUp className="h-4 w-4" />
@@ -2196,7 +2196,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.18 }}
-              className="absolute bottom-16 right-0 w-60 overflow-hidden rounded-2xl border border-white/12 bg-[#11141a]/95 p-2 shadow-[0_20px_60px_rgba(0,0,0,.55)] backdrop-blur-xl"
+              className="absolute bottom-16 right-0 w-60 overflow-hidden rounded-[14px] border border-white/12 bg-[#11141a]/95 p-2 shadow-[0_20px_60px_rgba(0,0,0,.55)] backdrop-blur-md"
             >
               {quickActions.map((action) => (
                 <a

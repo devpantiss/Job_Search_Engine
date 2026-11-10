@@ -22,11 +22,11 @@ interface Option {
 function Highlight({ text, query }: { text: string; query: string }) {
   const q = query.trim().toLowerCase();
   const i = q ? text.toLowerCase().indexOf(q) : -1;
-  if (i < 0) return <span className="font-medium text-white/90">{text}</span>;
+  if (i < 0) return <span className="text-slate-700">{text}</span>;
   return (
-    <span className="font-medium text-white/85">
+    <span className="text-slate-700">
       {text.slice(0, i)}
-      <strong className="font-bold text-primary-light">{text.slice(i, i + q.length)}</strong>
+      <strong className="font-semibold text-slate-950">{text.slice(i, i + q.length)}</strong>
       {text.slice(i + q.length)}
     </span>
   );
@@ -88,7 +88,7 @@ function Combo({
     <div className={`relative ${show ? "z-50" : "z-10"} ${className ?? ""}`}>
       <Icon
         className={`pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors duration-200 ${
-          open ? "text-primary-light" : "text-white/55"
+          open ? "text-primary" : "text-slate-500"
         }`}
         aria-hidden="true"
       />
@@ -116,7 +116,7 @@ function Combo({
           setActive(-1);
         }}
         onKeyDown={onKeyDown}
-        className="h-[52px] w-full rounded-xl border border-white/[0.07] bg-white/[0.05] pl-11 pr-9 text-[15px] text-white outline-none transition-all duration-200 placeholder:text-white/45 hover:border-white/15 hover:bg-white/[0.07] focus:border-primary/60 focus:bg-[#131822] focus:ring-2 focus:ring-primary/25"
+        className="h-14 w-full rounded-[10px] bg-transparent pl-11 pr-9 text-base font-medium text-slate-900 outline-none transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 hover:bg-slate-100/70 focus:bg-slate-100"
       />
       {value.length > 0 && (
         <button
@@ -129,7 +129,7 @@ function Combo({
             setActive(-1);
             resolvedRef.current?.focus();
           }}
-          className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.08] text-white/60 transition-colors hover:bg-white/[0.16] hover:text-white"
+          className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-slate-200 text-slate-600 transition-colors hover:bg-slate-300 hover:text-slate-900"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -145,7 +145,7 @@ function Combo({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute top-full z-[100] mt-2 max-h-60 w-full min-w-[290px] max-w-[min(92vw,380px)] overflow-y-auto rounded-2xl border border-white/15 bg-[#0c1017] p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.88)] sm:min-w-[330px] ${
+            className={`absolute top-full z-[100] mt-3 max-h-64 w-full min-w-[290px] max-w-[min(92vw,380px)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.45)] sm:min-w-[330px] ${
               alignDropdown === "right" ? "left-0 sm:left-auto sm:right-0" : "left-0"
             }`}
           >
@@ -161,17 +161,17 @@ function Combo({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => choose(o)}
                   onMouseEnter={() => setActive(i)}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-colors ${
-                    isSelected ? "bg-primary/20 text-white" : "hover:bg-white/[0.06]"
+                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
+                    isSelected ? "bg-[#EEF3FF]" : "hover:bg-slate-50"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
-                    <OptIcon className="h-4 w-4 shrink-0 text-primary-light" aria-hidden="true" />
+                    <OptIcon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                     <span className="truncate text-[15px]">
                       <Highlight text={o.label} query={value} />
                     </span>
                   </span>
-                  <span className="shrink-0 rounded-md bg-white/[0.05] px-2 py-0.5 text-xs font-medium text-white/55">
+                  <span className="shrink-0 text-xs text-slate-500">
                     {o.hint}
                   </span>
                 </li>
@@ -233,9 +233,9 @@ export default function JobSearch() {
           e.preventDefault();
           go(what, where);
         }}
-        className="relative z-30 rounded-[20px] border border-white/15 bg-[#0b0e14]/95 p-2 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-200 focus-within:border-primary/55"
+        className="relative z-30 rounded-[14px] bg-white p-1.5 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7)] ring-1 ring-black/5"
       >
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col sm:flex-row sm:items-center">
           <Combo
             className="flex-1"
             label="Trade, industry or certificate"
@@ -246,6 +246,7 @@ export default function JobSearch() {
             options={whatOptions}
             alignDropdown="left"
           />
+          <span aria-hidden="true" className="mx-3 h-px bg-slate-200 sm:mx-1 sm:h-8 sm:w-px" />
           <Combo
             className="sm:w-64"
             label="State, district or city"
@@ -259,7 +260,7 @@ export default function JobSearch() {
           />
           <button
             type="submit"
-            className="flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-7 text-base font-bold text-white shadow-[0_4px_20px_rgba(37,99,235,0.35)] transition-all duration-200 hover:bg-primary-hover active:scale-[0.98] focus-ring"
+            className="mt-1.5 flex h-14 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-primary px-7 text-base font-semibold text-white transition-colors duration-150 hover:bg-primary-hover active:bg-primary-dark focus-ring sm:ml-1.5 sm:mt-0"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             <span>Search jobs</span>
@@ -267,14 +268,14 @@ export default function JobSearch() {
         </div>
       </form>
 
-      <div className="relative z-10 mt-4 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-sm text-white/65">Popular:</span>
+      <div className="relative z-10 mt-4 flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm">
+        <span className="mr-2 text-white/60">Popular searches</span>
         {POPULAR_TAGS.map((tag) => (
           <a
             key={tag.query}
             href={app.jobsFor(tag.query)}
             {...newTab(app.jobsFor(tag.query))}
-            className="rounded-full border border-white/15 bg-[#0b0e14]/75 px-3.5 py-1.5 text-sm font-medium text-white/85 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-light/45 hover:bg-primary/15 hover:text-white focus-ring"
+            className="rounded-md border border-white/15 bg-black/30 px-2.5 py-1 font-medium text-white/85 transition-colors duration-150 hover:border-white/40 hover:text-white focus-ring"
           >
             {tag.label}
           </a>

@@ -137,23 +137,20 @@ const StatCard: React.FC<{
   value: string;
   icon: React.ElementType;
   triggered: boolean;
-}> = ({ label, sublabel, value, icon: Icon, triggered }) => {
+}> = ({ label, sublabel, value, triggered }) => {
   const display = useCounterAnimation(value, 1300, triggered);
   return (
-    <div className="group flex min-w-0 items-center gap-3.5 border-white/[0.07] py-1.5 transition-transform duration-300 hover:-translate-y-0.5 md:border-l md:pl-6 first:md:border-l-0 first:md:pl-0">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 transition-colors duration-300 group-hover:border-primary/45 group-hover:bg-primary/20">
-        <Icon className="h-5 w-5 text-primary-light" aria-hidden="true" />
-      </div>
-      <div className="min-w-0">
-        <dt className="truncate text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">{label}</dt>
-        <dd className="mt-0.5 flex items-baseline gap-2">
-          <span className="text-2xl font-extrabold tabular-nums tracking-tight text-text-primary sm:text-3xl" aria-hidden="true">
-            {display}
-          </span>
-          <span className="sr-only">{value}</span>
-          <span className="hidden truncate text-xs text-white/45 sm:inline">{sublabel}</span>
-        </dd>
-      </div>
+    <div className="flex min-w-0 flex-col-reverse border-white/[0.08] md:border-l md:pl-7 first:md:border-l-0 first:md:pl-0">
+      <dt className="mt-2 min-w-0">
+        <span className="block truncate font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{label}</span>
+        <span className="mt-0.5 block truncate text-xs text-white/45">{sublabel}</span>
+      </dt>
+      <dd>
+        <span className="font-display text-4xl font-bold tabular-nums tracking-[-0.03em] text-white [font-stretch:110%] sm:text-[2.75rem]" aria-hidden="true">
+          {display}
+        </span>
+        <span className="sr-only">{value}</span>
+      </dd>
     </div>
   );
 };
@@ -238,7 +235,7 @@ const RotatingJobShowcase: React.FC<{ jobs: ExampleJob[] }> = ({ jobs }) => {
                 onClick={() => setActiveIndex(idx)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold capitalize transition-all focus-ring ${
                   isSelected
-                    ? "border-primary-light/50 bg-primary/20 text-white shadow-[0_0_16px_rgba(37,99,235,0.28)]"
+                    ? "border-primary-light/50 bg-primary/20 text-white"
                     : "border-white/10 bg-white/[0.03] text-white/60 hover:border-white/20 hover:text-white/90"
                 }`}
               >
@@ -498,7 +495,7 @@ const HomeSectorDepthGallery: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                  className="rounded-2xl border border-white/12 bg-black/35 p-4 backdrop-blur-xl"
+                  className="rounded-[14px] border border-white/12 bg-black/35 p-4 backdrop-blur-md"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
@@ -677,10 +674,7 @@ export const LandingPage: React.FC = () => {
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                 className="max-w-[740px]"
               >
-                <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md">
-                  <BadgeCheck className="h-3.5 w-3.5 text-primary-light" aria-hidden="true" />
-                  <span>1,200+ active roles across 6 industrial sectors</span>
-                </p>
+                <p className="eyebrow mb-6 text-accent">1,200+ active roles · 6 sectors</p>
 
                 <h1 className="hero-title max-w-[720px] text-white">
                   Find work that <span className="block text-primary-light">respects your skill.</span>
@@ -726,18 +720,15 @@ export const LandingPage: React.FC = () => {
                 className="hidden xl:block"
                 aria-label="Featured openings"
               >
-                <div className="rounded-[24px] border border-white/14 bg-[#0b0e14]/90 p-4 shadow-[0_28px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl">
-                  <div className="flex items-center justify-between px-1 pb-3">
-                    <div>
-                      <p className="text-sm font-bold text-white">Featured openings</p>
-                      <p className="mt-0.5 text-xs text-white/60">Active roles across six sectors</p>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                <div className="overflow-hidden rounded-[14px] border border-white/[0.12] bg-[#0c0e13]/[0.92] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
+                  <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Featured openings</p>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-emerald-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                      1,200+ roles
+                      Hiring now
                     </span>
                   </div>
-                  <div className="space-y-2">
+                  <div className="divide-y divide-white/[0.07]">
                     {EXAMPLE_JOBS.slice(0, 3).map((job) => {
                       const Icon = SECTOR_ICONS[job.sector];
                       return (
@@ -745,22 +736,22 @@ export const LandingPage: React.FC = () => {
                           key={job.id}
                           href={app.jobs({ sector: job.sector })}
                           {...newTab(app.jobs({ sector: job.sector }))}
-                          className="group flex items-center gap-3.5 rounded-2xl border border-white/[0.06] bg-white/[0.035] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-white/[0.07]"
+                          className="group flex items-center gap-3.5 px-5 py-4 transition-colors duration-150 hover:bg-white/[0.04]"
                         >
-                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-primary/25 bg-primary/15 text-primary-light transition-colors group-hover:bg-primary/25">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[9px] bg-white/[0.06] text-white/75 transition-colors group-hover:bg-primary group-hover:text-white">
                             <Icon className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
-                              <span className="truncate text-sm font-semibold text-white">{job.title}</span>
-                              <span className="shrink-0 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                              <span className="truncate text-[15px] font-semibold text-white">{job.title}</span>
+                              <span className="shrink-0 font-mono text-[11px] font-medium text-white/50">
                                 {job.openings} open
                               </span>
                             </span>
                             <span className="mt-0.5 block truncate text-xs text-white/60">
                               {job.location}, {job.state}
                             </span>
-                            <span className="mt-1 inline-block text-xs font-semibold text-primary-light">
+                            <span className="mt-1 inline-block font-mono text-xs font-medium text-accent">
                               {salary(job)} / mo
                             </span>
                           </span>
@@ -775,7 +766,7 @@ export const LandingPage: React.FC = () => {
                   <a
                     href={app.jobs()}
                     {...newTab(app.jobs())}
-                    className="group mt-2.5 flex items-center justify-between rounded-xl px-2.5 py-2 text-sm font-semibold text-primary-light transition-colors hover:bg-primary/10"
+                    className="group flex items-center justify-between border-t border-white/[0.08] bg-white/[0.025] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary"
                   >
                     <span>Browse all 1,200+ live jobs</span>
                     <ArrowRight
@@ -796,7 +787,7 @@ export const LandingPage: React.FC = () => {
         aria-label="IndustriaLink at a glance"
         className="section-horizon-blue border-y border-white/[0.08] bg-[#0c0f14]"
       >
-        <div className="site-container py-7 sm:py-8">
+        <div className="site-container py-9 sm:py-10">
           <dl className="grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-4 md:gap-y-0">
             {FACTS.map((fact) => (
               <StatCard key={fact.label} {...fact} triggered={statsVisible} />
@@ -862,33 +853,26 @@ export const LandingPage: React.FC = () => {
             </Link>
           </header>
 
-          <ol
-            role="list"
-            className="grid overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#101319] shadow-[0_24px_70px_rgba(0,0,0,0.35)] lg:grid-cols-3"
-          >
+          {/* Steps as a timeline: number on a line, then the text. */}
+          <ol role="list" className="relative grid gap-10 lg:grid-cols-3 lg:gap-8">
+            <span aria-hidden="true" className="absolute left-[23px] top-6 bottom-6 w-px bg-white/[0.12] lg:inset-x-6 lg:bottom-auto lg:left-6 lg:top-[23px] lg:h-px lg:w-auto" />
             {HOW_IT_WORKS_STEPS.map((step, i) => {
               const Icon = [UserRound, Search, CheckCircle2][i];
               return (
                 <li
                   key={step.step}
-                  className="scroll-reveal group relative flex flex-col gap-5 overflow-hidden border-b border-white/[0.08] p-7 transition-colors duration-300 hover:bg-white/[0.02] last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
+                  className="scroll-reveal relative grid grid-cols-[48px_1fr] gap-5 lg:grid-cols-1"
                   style={{ transitionDelay: `${i * 120}ms` }}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-2 -top-4 select-none text-[96px] font-bold leading-none tabular-nums text-white/[0.04] transition-transform duration-500 group-hover:scale-105 group-hover:text-primary/[0.09]"
-                  >
+                  <span className="relative z-10 grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-background font-mono text-sm font-semibold text-white">
                     {step.step}
                   </span>
-                  <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 transition-transform duration-300 group-hover:scale-105 group-hover:border-primary/45 group-hover:bg-primary/20">
-                    <Icon className="h-7 w-7 text-primary-light" aria-hidden="true" />
-                  </div>
-                  <div className="relative">
-                    <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary-light">
-                      Step {step.step}
-                    </span>
-                    <h3 className="mt-1.5 text-xl font-bold text-text-primary">{step.title}</h3>
-                    <p className="mt-2 text-base leading-7 text-text-secondary">{step.desc}</p>
+                  <div className="lg:pr-6">
+                    <h3 className="flex items-center gap-2.5 text-xl font-semibold text-text-primary">
+                      <Icon className="h-5 w-5 text-primary-light" aria-hidden="true" />
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 max-w-sm text-base leading-7 text-text-secondary">{step.desc}</p>
                   </div>
                 </li>
               );
@@ -946,14 +930,14 @@ export const LandingPage: React.FC = () => {
                 <a
                   href={app.employerSignUp()}
                   {...newTab(app.employerSignUp())}
-                  className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-bold text-[#0B0803] shadow-[0_0_28px_rgba(245,158,11,0.3)] transition-all hover:-translate-y-0.5 hover:bg-amber-400 focus-ring"
+                  className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-bold text-[#0B0803] transition-all hover:bg-amber-400 focus-ring"
                 >
                   <span>Post a job</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </a>
                 <Link
                   to="/for-employers"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] px-7 text-sm font-semibold text-white backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-amber-400/35 hover:bg-white/[0.09] focus-ring"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] px-7 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-amber-400/35 hover:bg-white/[0.09] focus-ring"
                 >
                   How hiring works
                 </Link>
@@ -985,7 +969,7 @@ export const LandingPage: React.FC = () => {
               ].map(({ icon: Icon, title, text }, idx) => (
                 <div
                   key={title}
-                  className="group rounded-2xl border border-white/[0.1] bg-black/40 p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/35 hover:bg-black/55"
+                  className="group rounded-[14px] border border-white/[0.1] bg-black/40 p-5 backdrop-blur-md transition-all duration-300 hover:border-amber-400/35 hover:bg-black/55"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-400/15 transition-transform duration-300 group-hover:scale-105">
@@ -1009,14 +993,10 @@ export const LandingPage: React.FC = () => {
       >
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(37,99,235,0.16)_0%,transparent_62%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(36,84,230,0.16)_0%,transparent_62%)]"
         />
         <div className="scroll-reveal relative mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="mb-6 flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/12 shadow-glow">
-              <HardHat className="h-7 w-7 text-primary-light" aria-hidden="true" />
-            </div>
-          </div>
+          <p className="eyebrow mb-5 justify-center text-primary-light">Ready when you are</p>
           <h2 id="cta-heading" className="section-title text-center lg:text-5xl">
             Ready to find your next worksite?
           </h2>

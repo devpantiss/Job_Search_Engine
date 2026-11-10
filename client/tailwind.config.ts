@@ -10,13 +10,14 @@ const config: Config = {
         surface: "#111318",
         elevated: "#1A1D26",
         border: "#2A2D3A",
+        // Same brand as the dashboard: cobalt blue + safety yellow.
         primary: {
-          DEFAULT: "#2563EB",
-          hover: "#1D4ED8",
-          light: "#3B82F6",
-          dark: "#1E40AF",
+          DEFAULT: "#2454E6",
+          hover: "#1D45C4",
+          light: "#7DA2FF",
+          dark: "#1A3BA8",
         },
-        accent: "#F59E0B",
+        accent: "#F2B418",
         success: "#10B981",
         danger: "#EF4444",
         text: {
@@ -41,8 +42,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["\"Inter Variable\"", "Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "Fira Code", "monospace"],
-        display: ["\"Plus Jakarta Sans Variable\"", "\"Inter Variable\"", "system-ui", "sans-serif"],
+        mono: ["\"JetBrains Mono\"", "ui-monospace", "monospace"],
+        display: ["\"Archivo Variable\"", "\"Inter Variable\"", "system-ui", "sans-serif"],
       },
       fontSize: {
         "2xs": ["10px", { lineHeight: "16px" }],

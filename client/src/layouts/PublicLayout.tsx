@@ -14,8 +14,8 @@ import { scrollToSection, scrollToY, startSmoothScroll } from "../lib/scroll";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Employee", href: "/for-employees" },
-  { label: "Employer", href: "/for-employers" },
+  { label: "For workers", href: "/for-employees" },
+  { label: "For employers", href: "/for-employers" },
 ] as const;
 
 const Logo: React.FC<{ onClick?: () => void; accent?: "blue" | "amber" }> = ({ onClick, accent = "blue" }) => (
@@ -27,19 +27,13 @@ const Logo: React.FC<{ onClick?: () => void; accent?: "blue" | "amber" }> = ({ o
   >
     <span
       aria-hidden="true"
-      className={`relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border transition-all duration-300 group-hover:scale-105 ${
-        accent === "amber"
-          ? "border-amber-400/35 bg-amber-400/15 shadow-[0_0_18px_rgba(245,158,11,0.16)]"
-          : "border-primary/35 bg-primary/15 shadow-[0_0_18px_rgba(37,99,235,0.18)]"
+      className={`relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-[9px] transition-colors duration-300 ${
+        accent === "amber" ? "bg-accent text-[#16110a]" : "bg-primary text-white"
       }`}
     >
-      <HardHat
-        className={`h-[18px] w-[18px] transition-transform duration-300 group-hover:-rotate-6 ${
-          accent === "amber" ? "text-amber-300" : "text-primary-light"
-        }`}
-      />
+      <HardHat className="h-[18px] w-[18px]" strokeWidth={2.25} />
     </span>
-    <span className="text-base font-extrabold tracking-[-0.015em] text-text-primary">
+    <span className="font-display text-[17px] font-bold tracking-[-0.02em] text-text-primary [font-stretch:108%]">
       Industria
       <span className={`transition-colors duration-300 ${accent === "amber" ? "text-amber-300" : "text-primary-light"}`}>
         Link
@@ -100,20 +94,20 @@ export const PublicLayout: React.FC = () => {
         label: "Post a job",
         href: app.employerSignUp(),
         className:
-          "bg-accent text-[#15100a] shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:bg-amber-400",
+          "bg-accent text-[#15100a] hover:bg-amber-400",
       }
     : {
         label: "Get started",
         href: app.workerSignUp(),
         className:
-          "bg-primary text-white shadow-[0_0_20px_rgba(37,99,235,0.28)] hover:bg-primary-hover",
+          "bg-primary text-white hover:bg-primary-hover",
       };
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-text-primary selection:bg-primary/30 selection:text-white">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[90] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-glow"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[90] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>
@@ -123,8 +117,8 @@ export const PublicLayout: React.FC = () => {
         aria-hidden="true"
         className={`fixed inset-x-0 top-0 z-[75] h-[2px] origin-left transition-colors duration-500 ${
           onEmployer
-            ? "bg-gradient-to-r from-amber-500 via-accent to-amber-300"
-            : "bg-gradient-to-r from-primary via-primary-light to-sky-400"
+            ? "bg-accent"
+            : "bg-primary-light"
         }`}
         style={{ scaleX }}
       />
@@ -132,7 +126,7 @@ export const PublicLayout: React.FC = () => {
       <header
         className={`sticky top-0 z-40 select-none transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
           scrolled
-            ? "border-b border-white/[0.08] bg-[#0B0E14]/90 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
+            ? "border-b border-white/[0.08] bg-[#0B0E14]/90 shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
             : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -140,7 +134,7 @@ export const PublicLayout: React.FC = () => {
           <Logo accent={onEmployer ? "amber" : "blue"} />
 
           <nav
-            className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-[#0d1118]/80 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl md:flex"
+            className="hidden h-16 items-stretch gap-7 md:flex"
             aria-label="Main navigation"
           >
             {NAV_LINKS.map(({ label, href }) => {
@@ -150,19 +144,15 @@ export const PublicLayout: React.FC = () => {
                   key={href}
                   to={href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative rounded-full px-5 py-1.5 text-sm font-semibold transition-colors duration-200 focus-ring ${
+                  className={`relative flex items-center text-sm font-medium transition-colors duration-200 focus-ring ${
                     active ? "text-white" : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   {active && (
                     <motion.span
-                      layoutId="header-nav-pill"
-                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                      className={`absolute inset-0 rounded-full border ${
-                        onEmployer
-                          ? "border-amber-400/30 bg-amber-400/[0.12] shadow-[0_2px_12px_rgba(245,158,11,0.18)]"
-                          : "border-primary-light/30 bg-primary/[0.18] shadow-[0_2px_12px_rgba(37,99,235,0.22)]"
-                      }`}
+                      layoutId="header-nav-line"
+                      transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                      className={`absolute inset-x-0 bottom-0 h-[2px] ${onEmployer ? "bg-accent" : "bg-primary-light"}`}
                       aria-hidden="true"
                     />
                   )}
@@ -176,14 +166,14 @@ export const PublicLayout: React.FC = () => {
             <a
               href={app.signIn(onEmployer ? "employer" : "worker")}
               {...newTab(app.signIn(onEmployer ? "employer" : "worker"))}
-              className="rounded-xl px-3.5 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-text-primary focus-ring"
+              className="rounded-[10px] px-3.5 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-text-primary focus-ring"
             >
               Sign in
             </a>
             <a
               href={primaryCta.href}
               {...newTab(primaryCta.href)}
-              className={`group inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition-all duration-200 active:scale-[0.98] focus-ring ${primaryCta.className}`}
+              className={`group inline-flex h-10 items-center gap-1.5 rounded-[10px] px-4 text-sm font-semibold transition-all duration-200 active:scale-[0.98] focus-ring ${primaryCta.className}`}
             >
               <span>{primaryCta.label}</span>
               <ArrowRight
@@ -224,7 +214,7 @@ export const PublicLayout: React.FC = () => {
         ref={drawerRef}
         id="mobile-nav"
         aria-label="Mobile navigation"
-        className={`fixed right-0 top-0 z-50 flex h-full w-[min(320px,90vw)] flex-col border-l border-white/10 bg-[#0D1017]/95 shadow-elevated backdrop-blur-2xl transition-transform duration-300 ease-out-expo md:hidden ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-[min(320px,90vw)] flex-col border-l border-white/10 bg-[#0D1017]/95 shadow-elevated backdrop-blur-md transition-transform duration-300 ease-out-expo md:hidden ${
           mobileOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -314,7 +304,7 @@ export const PublicLayout: React.FC = () => {
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Quick Sector Jump Bar */}
-          <div className="mb-12 flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 sm:flex-row sm:items-center sm:px-6">
+          <div className="mb-12 flex flex-col justify-between gap-4 rounded-[14px] border border-white/[0.07] bg-white/[0.02] p-4 sm:flex-row sm:items-center sm:px-6">
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-white/70">
               Browse jobs by sector
             </span>
@@ -327,7 +317,7 @@ export const PublicLayout: React.FC = () => {
                   className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs font-medium text-text-secondary transition-all hover:border-white/25 hover:bg-white/[0.07] hover:text-white focus-ring"
                 >
                   <span>{s.label}</span>
-                  <ArrowUpRight className="h-3 w-3 opacity-50 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  <ArrowUpRight className="h-3 w-3 opacity-50 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100" />
                 </a>
               ))}
             </div>
