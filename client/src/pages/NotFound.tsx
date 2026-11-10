@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Compass, HardHat, Home } from "lucide-react";
 import { app, newTab } from "../lib/links";
+import { t } from "../lib/i18n";
 
 export default function NotFound() {
   return (
@@ -18,34 +19,34 @@ export default function NotFound() {
       >
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-primary-light">
           <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Error 404 · Off-site route</span>
+          <span>{t("Error 404 · Off-site route")}</span>
         </div>
         <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.03em] text-text-primary sm:text-6xl">
-          This worksite page <span className="text-primary-light">isn’t here.</span>
+          {t("This worksite page isn’t here.")}
         </h1>
         <p className="mt-5 max-w-md text-base leading-7 text-text-secondary sm:text-lg">
-          The link may have moved or been mistyped. Live job openings, worker profiles, and employer dashboards are ready for you below.
+          {t("The link may have moved or been mistyped. Live job openings, worker profiles, and employer dashboards are ready for you below.")}
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
           <Link to="/" className="btn-primary focus-ring">
             <Home className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Home</span>
+            <span>{t("Back to Home")}</span>
           </Link>
           <a href={app.jobs()} {...newTab(app.jobs())} className="btn-secondary focus-ring">
-            <span>Browse live jobs</span>
+            <span>{t("Browse live jobs")}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-white/[0.08] pt-6 text-sm text-text-secondary">
           <span className="flex items-center gap-1.5 text-white/60">
             <HardHat className="h-4 w-4 text-primary-light" aria-hidden="true" />
-            Looking for a specific guide?
+            {t("Looking for a specific guide?")}
           </span>
           <Link to="/for-employees" className="font-semibold text-primary-light hover:underline focus-ring">
-            For Workers →
+            {t("For Workers →")}
           </Link>
           <Link to="/for-employers" className="font-semibold text-amber-300 hover:underline focus-ring">
-            For Employers →
+            {t("For Employers →")}
           </Link>
         </div>
       </motion.div>

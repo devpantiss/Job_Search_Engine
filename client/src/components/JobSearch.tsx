@@ -9,6 +9,7 @@ import { Briefcase, Factory, FileBadge, MapPin, Search, X } from "lucide-react";
 import { matchPlace, matchWhat, type Place, type WhatSuggestion } from "../utils/searchData";
 import { POPULAR_TAGS } from "../utils/landingConfig";
 import { app, newTab, openApp } from "../lib/links";
+import { t } from "../lib/i18n";
 
 interface Option {
   key: string;
@@ -204,11 +205,11 @@ export default function JobSearch() {
   const whatOptions = useMemo<Option[]>(() => {
     return matchWhat(what, 6).map((w) => ({
       key: w.label,
-      label: w.label,
-      hint: w.kind,
+      label: t(w.label),
+      hint: t(w.kind),
       icon: WHAT_ICON[w.kind],
       pick: () => {
-        setWhat(w.label);
+        setWhat(t(w.label));
         whereRef.current?.focus();
       },
     }));
@@ -218,7 +219,7 @@ export default function JobSearch() {
     return matchPlace(where, 6).map((p: Place) => ({
       key: `${p.kind}-${p.name}`,
       label: p.name,
-      hint: p.kind === "State" ? "State" : `${p.kind}, ${p.state}`,
+      hint: p.kind === "State" ? t("State") : `${t(p.kind)}, ${p.state}`,
       icon: MapPin,
       pick: () => setWhere(p.name),
     }));
@@ -228,7 +229,7 @@ export default function JobSearch() {
     <div className="relative z-30">
       <form
         role="search"
-        aria-label="Job search"
+        aria-label={t("Search jobs")}
         onSubmit={(e) => {
           e.preventDefault();
           go(what, where);
@@ -238,8 +239,8 @@ export default function JobSearch() {
         <div className="flex flex-col sm:flex-row sm:items-center">
           <Combo
             className="flex-1"
-            label="Trade, industry or certificate"
-            placeholder="Trade or skill, e.g. Welder"
+            label={t("Trade, industry or certificate")}
+            placeholder={t("Trade or skill, e.g. Welder")}
             icon={Search}
             value={what}
             onChange={setWhat}
@@ -249,8 +250,8 @@ export default function JobSearch() {
           <span aria-hidden="true" className="mx-3 h-px bg-slate-200 sm:mx-1 sm:h-8 sm:w-px" />
           <Combo
             className="sm:w-64"
-            label="State, district or city"
-            placeholder="State, district or city"
+            label={t("State, district or city")}
+            placeholder={t("State, district or city")}
             icon={MapPin}
             value={where}
             onChange={setWhere}
@@ -263,13 +264,13 @@ export default function JobSearch() {
             className="mt-1.5 flex h-14 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-primary px-7 text-base font-semibold text-white transition-colors duration-150 hover:bg-primary-hover active:bg-primary-dark focus-ring sm:ml-1.5 sm:mt-0"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
-            <span>Search jobs</span>
+            <span>{t("Search jobs")}</span>
           </button>
         </div>
       </form>
 
       <div className="relative z-10 mt-4 flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm">
-        <span className="mr-2 text-white/60">Popular searches</span>
+        <span className="mr-2 text-white/60">{t("Popular searches")}</span>
         {POPULAR_TAGS.map((tag) => (
           <a
             key={tag.query}
@@ -277,7 +278,7 @@ export default function JobSearch() {
             {...newTab(app.jobsFor(tag.query))}
             className="rounded-md border border-white/15 bg-black/30 px-2.5 py-1 font-medium text-white/85 transition-colors duration-150 hover:border-white/40 hover:text-white focus-ring"
           >
-            {tag.label}
+            {t(tag.label)}
           </a>
         ))}
       </div>

@@ -27,6 +27,7 @@ import { app, newTab, openApp } from "../../lib/links";
 import { photoSet } from "../../utils/media";
 import { scrollToY } from "../../lib/scroll";
 import JobSearch from "../../components/JobSearch";
+import { t } from "../../lib/i18n";
 import {
   ArrowRight,
   BarChart3,
@@ -141,8 +142,8 @@ const StatCard: React.FC<{
   return (
     <div className="flex min-w-0 flex-col-reverse border-white/[0.08] md:border-l md:pl-7 first:md:border-l-0 first:md:pl-0">
       <dt className="mt-2 min-w-0">
-        <span className="block truncate font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{label}</span>
-        <span className="mt-0.5 block truncate text-xs text-white/45">{sublabel}</span>
+        <span className="block truncate font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{t(label)}</span>
+        <span className="mt-0.5 block truncate text-xs text-white/45">{t(sublabel)}</span>
       </dt>
       <dd>
         <span className="font-display text-4xl font-bold tabular-nums tracking-[-0.03em] text-white [font-stretch:110%] sm:text-[2.75rem]" aria-hidden="true">
@@ -372,21 +373,21 @@ const HomeSectorBento: React.FC = () => {
     <div className="site-container">
       <header className="scroll-reveal flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
-          <p className="eyebrow text-primary-light">6 sectors · 1,200+ roles</p>
+          <p className="eyebrow text-primary-light">{t("6 sectors · 1,200+ roles")}</p>
           <h2 id="sectors-heading" className="section-title mt-4">
-            Choose the worksite you know best
+            {t("Choose the worksite you know best")}
           </h2>
         </div>
         <div className="flex flex-col gap-3 lg:max-w-sm lg:items-end lg:text-right">
           <p className="text-base leading-7 text-text-secondary">
-            Each sector has its own trades and certificates. Open one to see the jobs.
+            {t("Each sector has its own trades and certificates. Open one to see the jobs.")}
           </p>
           <a
             href={app.jobs()}
             {...newTab(app.jobs())}
             className="group inline-flex items-center gap-1.5 text-sm font-semibold text-primary-light transition-colors hover:text-white focus-ring"
           >
-            <span>Browse all jobs</span>
+            <span>{t("Browse all jobs")}</span>
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
           </a>
         </div>
@@ -427,15 +428,15 @@ const HomeSectorBento: React.FC = () => {
 
                 <span className="sector-bento-body">
                   <span className="sector-bento-index">{pad(i + 1)}</span>
-                  <strong className="sector-bento-name">{sector.label}</strong>
-                  <span className="sector-bento-trades">{sector.jobCategories.slice(0, 3).join(" · ")}</span>
+                  <strong className="sector-bento-name">{t(sector.label)}</strong>
+                  <span className="sector-bento-trades">{sector.jobCategories.slice(0, 3).map(c => t(c)).join(" · ")}</span>
                   <span className="sector-bento-more">
                     <span className="sector-bento-cert">
                       <FileBadge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      {sector.certifications[0]}
+                      {t(sector.certifications[0])}
                     </span>
                     <span className="sector-bento-cta">
-                      See jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      {t("See jobs")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </span>
                 </span>
@@ -601,14 +602,14 @@ export const LandingPage: React.FC = () => {
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                 className="max-w-[740px]"
               >
-                <p className="eyebrow mb-6 text-accent">1,200+ active roles · 6 sectors</p>
+                <p className="eyebrow mb-6 text-accent">{t("1,200+ active roles · 6 sectors")}</p>
 
                 <h1 className="hero-title max-w-[720px] text-white">
-                  Find work that <span className="block text-primary-light">respects your skill.</span>
+                  {t("Find work that")} <span className="block text-primary-light">{t("respects your skill.")}</span>
                 </h1>
 
                 <p className="mt-5 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
-                  Search industrial jobs by trade, certificate and location. Apply directly, follow every step, and grow your career without a middleman.
+                  {t("Search industrial jobs by trade, certificate and location. Apply directly, follow every step, and grow your career without a middleman.")}
                 </p>
 
                 <div className="mt-7">
@@ -618,11 +619,11 @@ export const LandingPage: React.FC = () => {
                 <ul role="list" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-white/80">
                   <li className="flex items-center gap-2">
                     <WalletCards className="h-4 w-4 text-primary-light" aria-hidden="true" />
-                    Free for workers
+                    {t("Free for workers")}
                   </li>
                   <li className="flex items-center gap-2">
                     <BadgeCheck className="h-4 w-4 text-primary-light" aria-hidden="true" />
-                    350+ approved employers
+                    {t("350+ approved employers")}
                   </li>
                   <li className="flex items-center gap-2">
                     <Globe className="h-4 w-4 text-primary-light" aria-hidden="true" />
@@ -635,7 +636,7 @@ export const LandingPage: React.FC = () => {
                   {...newTab(app.employerSignUp())}
                   className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-amber-300 focus-ring"
                 >
-                  <span>Hiring? Post a job</span>
+                  <span>{t("Hiring? Post a job")}</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </a>
               </motion.div>
@@ -645,14 +646,14 @@ export const LandingPage: React.FC = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 className="hidden xl:block"
-                aria-label="Featured openings"
+                aria-label={t("Featured openings")}
               >
                 <div className="overflow-hidden rounded-[14px] border border-white/[0.12] bg-[#13151a]/[0.92] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md">
                   <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Featured openings</p>
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{t("Featured openings")}</p>
                     <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-emerald-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                      Hiring now
+                      {t("Hiring now")}
                     </span>
                   </div>
                   <div className="divide-y divide-white/[0.07]">
@@ -670,16 +671,16 @@ export const LandingPage: React.FC = () => {
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
-                              <span className="truncate text-[15px] font-semibold text-white">{job.title}</span>
+                              <span className="truncate text-[15px] font-semibold text-white">{t(job.title)}</span>
                               <span className="shrink-0 font-mono text-[11px] font-medium text-white/50">
-                                {job.openings} open
+                                {job.openings} {t("openings")}
                               </span>
                             </span>
                             <span className="mt-0.5 block truncate text-xs text-white/60">
                               {job.location}, {job.state}
                             </span>
                             <span className="mt-1 inline-block font-mono text-xs font-medium text-accent">
-                              {job.pay} {job.per === "/ day" ? "/ day" : "/ mo"}
+                              {job.pay} {job.per === "/ day" ? t("/day") : t("/mo")}
                             </span>
                           </span>
                           <ChevronRight
@@ -695,7 +696,7 @@ export const LandingPage: React.FC = () => {
                     {...newTab(app.jobs())}
                     className="group flex items-center justify-between border-t border-white/[0.08] bg-white/[0.025] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary"
                   >
-                    <span>Browse all 1,200+ live jobs</span>
+                    <span>{t("Browse all 1,200+ live jobs")}</span>
                     <ArrowRight
                       className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                       aria-hidden="true"
@@ -717,7 +718,7 @@ export const LandingPage: React.FC = () => {
               <span className="home-intro-cue-mouse" aria-hidden="true">
                 <span />
               </span>
-              <span className="home-intro-cue-label">Scroll to explore jobs</span>
+              <span className="home-intro-cue-label">{t("Scroll to explore jobs")}</span>
             </motion.button>
           )}
         </div>
@@ -751,13 +752,13 @@ export const LandingPage: React.FC = () => {
             <div>
               <span className="eyebrow border-primary/25 bg-primary/10 text-primary-light">
                 <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                1,200+ live openings
+                {t("1,200+ live openings")}
               </span>
               <h2 id="featured-jobs-heading" className="section-title mt-4">
-                The kind of work you’ll find
+                {t("The kind of work you’ll find")}
               </h2>
               <p className="mt-2 text-base text-text-secondary">
-                High-demand roles across all six industrial sectors. Apply directly in the app.
+                {t("High-demand roles across all six industrial sectors. Apply directly in the app.")}
               </p>
             </div>
             <a
@@ -765,7 +766,7 @@ export const LandingPage: React.FC = () => {
               {...newTab(app.jobs())}
               className="group inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary-light transition-all hover:border-primary/45 hover:bg-primary/20 focus-ring"
             >
-              <span>Explore 1,200+ jobs</span>
+              <span>{t("Explore 1,200+ jobs")}</span>
               <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
           </header>
@@ -779,13 +780,13 @@ export const LandingPage: React.FC = () => {
           <header className="scroll-reveal mb-7 max-w-2xl">
             <span className="eyebrow border-primary/25 bg-primary/10 text-primary-light">
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              3 taps, no typing
+              {t("3 taps, no typing")}
             </span>
             <h2 id="finder-heading" className="section-title mt-4">
-              Which jobs fit you?
+              {t("Which jobs fit you?")}
             </h2>
             <p className="mt-2 text-base text-text-secondary">
-              Answer three questions and see open jobs that match. Then save them to a free profile.
+              {t("Answer three questions and see open jobs that match. Then save them to a free profile.")}
             </p>
           </header>
           <div className="scroll-reveal">
@@ -799,16 +800,16 @@ export const LandingPage: React.FC = () => {
         <div className="site-container">
           <header className="mb-12 max-w-2xl scroll-reveal">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-3 py-1 text-xs font-semibold tracking-[0.03em] text-emerald-400">
-              Simple process
+              {t("Simple process")}
             </span>
             <h2
               id="how-it-works-heading"
               className="mt-4 font-sans text-3xl font-bold tracking-[-0.035em] text-text-primary [font-stretch:100%] sm:text-4xl"
             >
-              Get hired in 3 steps
+              {t("Get hired in 3 steps")}
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
-              Designed for workers at the site gate — fast registration, targeted search, one-tap apply.
+              {t("Designed for workers at the site gate — fast registration, targeted search, one-tap apply.")}
             </p>
           </header>
 
@@ -831,9 +832,9 @@ export const LandingPage: React.FC = () => {
                     <Icon className={`h-7 w-7 ${step.colorClass}`} aria-hidden="true" />
                   </div>
                   <div className="relative">
-                    <span className="text-[11px] font-semibold text-text-muted">Step {step.step}</span>
-                    <h3 className="mt-2 font-sans text-lg font-bold text-text-primary [font-stretch:100%]">{step.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-text-secondary">{step.desc}</p>
+                    <span className="text-[11px] font-semibold text-text-muted">{t("Step {step}", { step: step.step })}</span>
+                    <h3 className="mt-2 font-sans text-lg font-bold text-text-primary [font-stretch:100%]">{t(step.title)}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-text-secondary">{t(step.desc)}</p>
                   </div>
                 </li>
               );
@@ -842,10 +843,10 @@ export const LandingPage: React.FC = () => {
 
           <div className="mt-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center scroll-reveal">
             <a href={app.workerSignUp()} {...newTab(app.workerSignUp())} className="btn-primary focus-ring">
-              Register as Worker <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {t("Register as Worker")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a href={app.jobs()} {...newTab(app.jobs())} className="btn-secondary focus-ring">
-              Browse without account
+              {t("Browse without account")}
             </a>
           </div>
         </div>
@@ -856,7 +857,6 @@ export const LandingPage: React.FC = () => {
         aria-labelledby="employer-heading"
         className="section-horizon-amber relative overflow-hidden border-y border-amber-500/20 bg-[#0f1115] py-20 sm:py-24"
       >
-        {/* Fixed background: the photo stays put while the section scrolls over it (desktop). */}
         <div
           aria-hidden="true"
           className="employer-parallax-bg absolute inset-0 opacity-45"
@@ -870,19 +870,19 @@ export const LandingPage: React.FC = () => {
             <div className="scroll-reveal-left">
               <span className="eyebrow border-amber-400/30 bg-amber-400/10 text-amber-300">
                 <Building className="h-3.5 w-3.5" aria-hidden="true" />
-                For employers · 18,500+ skilled workers
+                {t("For employers · 18,500+ skilled workers")}
               </span>
               <h2 id="employer-heading" className="section-title mt-5 text-white">
-                Reach skilled industrial workers <span className="text-accent">faster.</span>
+                {t("Reach skilled industrial workers")} <span className="text-accent">{t("faster.")}</span>
               </h2>
               <p className="mt-4 max-w-lg text-base leading-7 text-white/75">
-                Post a job, choose where it’s shown, and review workers with their trade and certificates in one place.
+                {t("Post a job, choose where it’s shown, and review workers with their trade and certificates in one place.")}
               </p>
               <ul role="list" className="mt-6 grid gap-3 sm:grid-cols-2">
                 {EMPLOYER_FEATURES.map((feature) => (
                   <li key={feature} className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                    <span className="text-sm leading-6 text-white/85">{feature}</span>
+                    <span className="text-sm leading-6 text-white/85">{t(feature)}</span>
                   </li>
                 ))}
               </ul>
@@ -892,14 +892,14 @@ export const LandingPage: React.FC = () => {
                   {...newTab(app.employerSignUp())}
                   className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-bold text-[#0B0803] transition-all hover:bg-amber-400 focus-ring"
                 >
-                  <span>Post a job</span>
+                  <span>{t("Post a job")}</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </a>
                 <Link
                   to="/for-employers"
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] px-7 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-amber-400/35 hover:bg-white/[0.09] focus-ring"
                 >
-                  How hiring works
+                  {t("How hiring works")}
                 </Link>
               </div>
             </div>
@@ -921,8 +921,8 @@ export const LandingPage: React.FC = () => {
                     </div>
                     <span className="text-xs font-bold tabular-nums text-white/30">0{idx + 1}</span>
                   </div>
-                  <h3 className="mt-3.5 text-base font-bold text-white">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-white/70">{text}</p>
+                  <h3 className="mt-3.5 text-base font-bold text-white">{t(title)}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-white/70">{t(text)}</p>
                 </div>
               ))}
             </div>
@@ -936,13 +936,13 @@ export const LandingPage: React.FC = () => {
           <header className="scroll-reveal mb-7 max-w-2xl">
             <span className="eyebrow border-amber-400/30 bg-amber-400/10 text-amber-300">
               <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-              For employers · try it now
+              {t("For employers · try it now")}
             </span>
             <h2 id="draft-heading" className="section-title mt-4 text-white">
-              Write your job post in a minute.
+              {t("Write your job post in a minute.")}
             </h2>
             <p className="mt-2 text-base text-white/70">
-              Fill in the basics and watch the preview. It carries over to the app, so you don’t type it twice.
+              {t("Fill in the basics and watch the preview. It carries over to the app, so you don’t type it twice.")}
             </p>
           </header>
           <div className="scroll-reveal">
@@ -961,16 +961,16 @@ export const LandingPage: React.FC = () => {
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(36,84,230,0.16)_0%,transparent_62%)]"
         />
         <div className="scroll-reveal relative mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="eyebrow mb-5 justify-center text-primary-light">Ready when you are</p>
+          <p className="eyebrow mb-5 justify-center text-primary-light">{t("Ready when you are")}</p>
           <h2 id="cta-heading" className="section-title text-center lg:text-5xl">
-            Ready to find your next worksite?
+            {t("Ready to find your next worksite?")}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-text-secondary">
-            Join 18,500+ skilled workers applying to 1,200+ industrial jobs in Odisha, across India and abroad.
+            {t("Join 18,500+ skilled workers applying to 1,200+ industrial jobs in Odisha, across India and abroad.")}
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a href={app.jobs()} {...newTab(app.jobs())} className="btn-primary px-8 py-4 text-base focus-ring">
-              <span>Find jobs</span>
+              <span>{t("Find jobs")}</span>
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </a>
             <a
@@ -978,7 +978,7 @@ export const LandingPage: React.FC = () => {
               {...newTab(app.workerSignUp())}
               className="btn-secondary px-8 py-4 text-base focus-ring"
             >
-              <span>Create free profile</span>
+              <span>{t("Create free profile")}</span>
               <UserRound className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
@@ -986,7 +986,7 @@ export const LandingPage: React.FC = () => {
             {["Free for workers", "No placement fees", "350+ approved employers"].map((item) => (
               <li key={item} className="flex items-center gap-1.5 text-sm font-medium text-text-secondary">
                 <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
-                {item}
+                {t(item)}
               </li>
             ))}
           </ul>

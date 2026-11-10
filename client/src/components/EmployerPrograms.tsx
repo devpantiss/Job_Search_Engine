@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { contactLink, newTab } from "../lib/links";
+import { t } from "../lib/i18n";
 
 type Tone = "done" | "next" | "wait";
 interface Program {
@@ -171,9 +172,9 @@ export const EmployerPrograms: React.FC = () => {
               >
                 <span className={`flex items-center gap-1.5 font-mono text-[11px] font-semibold tabular-nums ${on ? "text-accent" : "text-white/35"}`}>
                   {pad(i + 1)}
-                  {added && <Check className="h-3 w-3 text-accent" aria-label="In your plan" />}
+                  {added && <Check className="h-3 w-3 text-accent" aria-label={t("In your plan")} />}
                 </span>
-                <span className={`mt-1.5 block truncate text-sm font-semibold ${on ? "text-white" : "text-white/55"}`}>{x.title}</span>
+                <span className={`mt-1.5 block truncate text-sm font-semibold ${on ? "text-white" : "text-white/55"}`}>{t(x.title)}</span>
                 {on && (
                   <motion.span layoutId={`${id}-tab-line`} transition={{ type: "spring", stiffness: 420, damping: 38 }}
                     className="absolute inset-x-0 bottom-0 h-[2px] bg-accent" aria-hidden="true" />
@@ -191,29 +192,29 @@ export const EmployerPrograms: React.FC = () => {
               {/* Copy */}
               <div className="flex flex-col p-6 sm:p-8 lg:p-10">
                 <motion.p {...rise(0)} className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300/85">
-                  {p.label} · Program {pad(active + 1)}
+                  {t(p.label)} · {t("Program")} {pad(active + 1)}
                 </motion.p>
                 <motion.h3 {...rise(0.04)} className="mt-3 text-[34px] font-bold leading-[1.05] tracking-[-0.035em] text-white sm:text-[44px]">
-                  {p.title}
+                  {t(p.title)}
                 </motion.h3>
-                <motion.p {...rise(0.08)} className="mt-4 max-w-md text-base leading-7 text-white/65">{p.line}</motion.p>
+                <motion.p {...rise(0.08)} className="mt-4 max-w-md text-base leading-7 text-white/65">{t(p.line)}</motion.p>
                 <motion.ul {...rise(0.12)} role="list" className="mt-6 space-y-2.5">
                   {p.points.map((pt) => (
                     <li key={pt} className="flex items-start gap-2.5 text-sm text-white/80">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" /> {pt}
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" /> {t(pt)}
                     </li>
                   ))}
                 </motion.ul>
                 <motion.div {...rise(0.16)} className="mt-8 flex flex-wrap items-center gap-3 lg:mt-auto lg:pt-8">
                   <a href={oneHref} {...newTab(oneHref)} className="group inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-[#0B0803] transition-colors hover:bg-amber-400 focus-ring">
-                    Plan this program <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    {t("Plan this program")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </a>
                   <button type="button" aria-pressed={inPlan} onClick={() => toggle(p.title)}
                     className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-4 text-sm font-semibold transition-colors focus-ring ${
                       inPlan ? "border-amber-300/50 bg-amber-400/15 text-amber-200" : "border-white/12 text-white/75 hover:border-white/25 hover:text-white"
                     }`}>
                     {inPlan ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-                    {inPlan ? "In your plan" : "Add to plan"}
+                    {inPlan ? t("In your plan") : t("Add to plan")}
                   </button>
                 </motion.div>
               </div>
@@ -240,7 +241,7 @@ export const EmployerPrograms: React.FC = () => {
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </span>
                     <span>
-                      <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">How it runs</span>
+                      <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">{t("How it runs")}</span>
                       <span className="block text-sm font-semibold text-white">{p.steps.map((s) => s[0]).join(" → ")}</span>
                     </span>
                   </motion.div>
@@ -266,8 +267,8 @@ export const EmployerPrograms: React.FC = () => {
                   {/* What you get */}
                   <motion.div {...rise(0.45)} className="mt-8 rounded-2xl border border-white/[0.09] bg-[#15181f]/95 p-4 shadow-[0_24px_50px_-28px_rgba(0,0,0,0.9)] backdrop-blur-sm">
                     <div className="mb-3 flex items-center justify-between">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">What you get · {p.output.title}</p>
-                      <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold text-white/40">Example</span>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">{t("What you get")} · {p.output.title}</p>
+                      <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold text-white/40">{t("Example")}</span>
                     </div>
                     <ul role="list" className="space-y-1.5">
                       {p.output.rows.map(([what, status, tone], n) => (
@@ -291,17 +292,17 @@ export const EmployerPrograms: React.FC = () => {
             <span className="mx-1 h-3 w-px bg-white/15" aria-hidden="true" />
             {ordered.length ? (
               <>
-                <span className="text-sm font-semibold text-white">Your plan:</span>
+                <span className="text-sm font-semibold text-white">{t("Your plan:")}</span>
                 {ordered.map((t) => (
                   <span key={t} className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-xs font-semibold text-amber-200">{t}</span>
                 ))}
               </>
             ) : (
-              <span className="text-sm text-white/55">Add programs to build one workforce plan with one accountable team.</span>
+              <span className="text-sm text-white/55">{t("Add programs to build one workforce plan with one accountable team.")}</span>
             )}
           </div>
           <a href={planHref} {...newTab(planHref)} className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 focus-ring">
-            {ordered.length ? `Talk to us about ${ordered.length === 1 ? "this program" : `these ${ordered.length} programs`}` : "Talk to us"}
+            {ordered.length ? t("Talk to us about this program") : t("Talk to us")}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </a>
         </div>

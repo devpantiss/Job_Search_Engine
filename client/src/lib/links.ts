@@ -87,22 +87,17 @@ export const newTab = (href: string) =>
   href.startsWith(APP_URL) ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 /* ─── App language ───────────────────────────────────────────────────────────
- * The landing page is in English, but the app has 7 languages. The visitor's
- * pick is remembered here and added as ?lang= to every link into the app.
+ * The visitor's pick is remembered here and added as ?lang= to every link into the app.
  */
-export type AppLang = "en" | "hi" | "or" | "bn" | "te" | "ta" | "mr";
+export type AppLang = "en" | "hi" | "or";
 
 export const APP_LANGS: { code: AppLang; native: string; english: string }[] = [
   { code: "en", native: "English", english: "English" },
   { code: "hi", native: "हिंदी", english: "Hindi" },
   { code: "or", native: "ଓଡ଼ିଆ", english: "Odia" },
-  { code: "bn", native: "বাংলা", english: "Bengali" },
-  { code: "te", native: "తెలుగు", english: "Telugu" },
-  { code: "ta", native: "தமிழ்", english: "Tamil" },
-  { code: "mr", native: "मराठी", english: "Marathi" },
 ];
 
-const LANG_KEY = "industrialink.appLang";
+const LANG_KEY = "industrialink.lang";
 const langListeners = new Set<() => void>();
 
 export function getAppLang(): AppLang | undefined {

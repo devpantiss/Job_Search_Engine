@@ -6,6 +6,7 @@
  */
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { t } from "../lib/i18n";
 import {
   ArrowRight,
   BadgeCheck,
@@ -57,8 +58,8 @@ const MessRow: React.FC<{ icon: LucideIcon; title: string; meta: string; tone?: 
   <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5" style={{ transform: `rotate(${tilt}deg)` }}>
     <Icon className={`h-4 w-4 shrink-0 ${tone}`} aria-hidden="true" />
     <span className="min-w-0 flex-1">
-      <span className="block truncate text-[13px] text-white/75">{title}</span>
-      <span className="block truncate text-[11px] text-white/40">{meta}</span>
+      <span className="block truncate text-[13px] text-white/75">{t(title)}</span>
+      <span className="block truncate text-[11px] text-white/40">{t(meta)}</span>
     </span>
   </div>
 );
@@ -66,7 +67,7 @@ const MessRow: React.FC<{ icon: LucideIcon; title: string; meta: string; tone?: 
 /** The app's own card, dark mode. */
 const AppCard: React.FC<{ children: React.ReactNode; title?: string }> = ({ children, title }) => (
   <div className="rounded-2xl border border-[#2C313D] bg-[#181B22] p-4 text-[#F1F5F9] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)]">
-    {title && <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#8896AB]">{title}</p>}
+    {title && <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#8896AB]">{t(title)}</p>}
     {children}
   </div>
 );
@@ -97,18 +98,18 @@ const SCENES: Scene[] = [
             <p className="truncate text-sm font-bold">Ravi Teja</p>
             <p className="truncate text-xs text-[#A8B4C6]">Fitter · Hyderabad · 1–2 years</p>
           </div>
-          <Chip tone="border-[#3D6AF5]/40 text-[#7DA2FF]">Applied</Chip>
+          <Chip tone="border-[#3D6AF5]/40 text-[#7DA2FF]">{t("Applied")}</Chip>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           {[["Expects", "₹18,000"], ["Can join", "Now"], ["Shift", "Day"]].map(([k, v]) => (
             <div key={k} className="rounded-lg bg-[#1F232C] px-2 py-2">
-              <p className="text-[10px] text-[#8896AB]">{k}</p>
-              <p className="text-xs font-bold">{v}</p>
+              <p className="text-[10px] text-[#8896AB]">{t(k)}</p>
+              <p className="text-xs font-bold">{t(v)}</p>
             </div>
           ))}
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <Chip>ITI</Chip><Chip>Pipe fitting</Chip><Chip>Bearing replacement</Chip>
+          <Chip>ITI</Chip><Chip>{t("Pipe fitting")}</Chip><Chip>{t("Bearing replacement")}</Chip>
         </div>
       </AppCard>
     ),
@@ -125,7 +126,7 @@ const SCENES: Scene[] = [
       <div className="space-y-2.5">
         <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
           <div className="h-24 rounded-lg bg-[repeating-linear-gradient(-8deg,rgba(255,255,255,0.06)_0_6px,transparent_6px_14px)] blur-[1.5px]" aria-hidden="true" />
-          <p className="mt-2 flex items-center gap-2 text-[13px] text-white/70"><FileWarning className="h-4 w-4 text-amber-300/80" aria-hidden="true" /> Certificate photo, too blurry to read</p>
+          <p className="mt-2 flex items-center gap-2 text-[13px] text-white/70"><FileWarning className="h-4 w-4 text-amber-300/80" aria-hidden="true" /> {t("Certificate photo, too blurry to read")}</p>
         </div>
         <MessRow icon={MessageCircle} title="“My licence is at home, will send it tomorrow”" meta="WhatsApp · 3 days ago" tone="text-emerald-300/70" tilt={0.5} />
       </div>
@@ -137,12 +138,12 @@ const SCENES: Scene[] = [
             ["ITI certificate · Fitter", "PDF · added 2 Nov"],
             ["Safety training", "40 hours · card photo"],
             ["Resume", "Photo of printed copy"],
-          ].map(([t, m]) => (
-            <li key={t} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+          ].map(([tStr, m]) => (
+            <li key={tStr} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#1E2A4D] text-[#7DA2FF]"><FileText className="h-4 w-4" aria-hidden="true" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold">{t}</span>
-                <span className="block truncate text-[11px] text-[#8896AB]">{m}</span>
+                <span className="block truncate text-[13px] font-semibold">{t(tStr)}</span>
+                <span className="block truncate text-[11px] text-[#8896AB]">{t(m)}</span>
               </span>
               <CheckCircle2 className="h-4 w-4 text-[#6ED69B]" aria-hidden="true" />
             </li>
@@ -173,7 +174,7 @@ const SCENES: Scene[] = [
           {[["Applied", 24, "#8896AB"], ["Shortlist", 6, "#7DA2FF"], ["Interview", 3, "#BEAFFF"], ["Offer", 2, "#F5C070"], ["Hired", 1, "#6ED69B"]].map(([s, n, c]) => (
             <div key={s as string} className="rounded-lg bg-[#1F232C] px-1.5 py-2 text-center">
               <p className="text-base font-bold tabular-nums" style={{ color: c as string }}>{n}</p>
-              <p className="truncate text-[10px] text-[#8896AB]">{s}</p>
+              <p className="truncate text-[10px] text-[#8896AB]">{t(s as string)}</p>
             </div>
           ))}
         </div>
@@ -182,7 +183,7 @@ const SCENES: Scene[] = [
             <li key={n} className="flex items-center gap-2.5 rounded-lg bg-[#1F232C] px-2.5 py-2">
               <Avatar initials={i} tone={tone} />
               <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{n}</span>
-              <span className="shrink-0 text-[11px] text-[#A8B4C6]">{s}</span>
+              <span className="shrink-0 text-[11px] text-[#A8B4C6]">{t(s)}</span>
             </li>
           ))}
         </ul>
@@ -203,21 +204,21 @@ const SCENES: Scene[] = [
           <div key={site} className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-2.5" style={{ transform: `rotate(${[-1, 0.6, -0.4][i]}deg)` }}>
             <Sheet className="h-4 w-4 text-amber-300/80" aria-hidden="true" />
             <p className="mt-2 text-[12px] font-semibold text-white/75">{site}</p>
-            <p className="text-[11px] text-white/40">own sheet</p>
+            <p className="text-[11px] text-white/40">{t("own sheet")}</p>
             <div className="mt-2 space-y-1" aria-hidden="true">
               {[0, 1, 2].map((r) => <div key={r} className="h-1.5 rounded bg-white/[0.07]" style={{ width: `${90 - r * 18}%` }} />)}
             </div>
           </div>
         ))}
-        <p className="col-span-3 mt-1 text-[12px] text-white/45">Each site keeps its own list. Nobody sees the full picture.</p>
+        <p className="col-span-3 mt-1 text-[12px] text-white/45">{t("Each site keeps its own list. Nobody sees the full picture.")}</p>
       </div>
     ),
     After: () => (
       <AppCard>
         <div className="mb-3 flex flex-wrap gap-1.5">
-          <Chip tone="border-[#3D6AF5]/40 bg-[#1E2A4D] text-[#7DA2FF]">Welder</Chip>
-          <Chip tone="border-[#3D6AF5]/40 bg-[#1E2A4D] text-[#7DA2FF]">ITI</Chip>
-          <Chip tone="border-[#3D6AF5]/40 bg-[#1E2A4D] text-[#7DA2FF]">Odisha</Chip>
+          <Chip tone="border-[#3D6AF5]/40 bg-[#1E2A4D] text-[#7DA2FF]">{t("Welder")}</Chip>
+          <Chip tone="border-[#3D6AF5]/40 bg-[#1E2A4D] text-[#7DA2FF]">{t("ITI")}</Chip>
+          <Chip tone="border-[#3D6AF5]/40 bg-[#1E2A4D] text-[#7DA2FF]">{t("Odisha")}</Chip>
         </div>
         <ul className="space-y-1.5">
           {[["Rajan Mehta", "Jharsuguda · 3–5 yrs", true], ["Manoj Das", "Angul · 1–2 yrs", true], ["Karthik Rao", "Paradip · 3–5 yrs", true], ["Sanjay Nayak", "Sambalpur · fresher", false]].map(([n, m, on]) => (
@@ -233,7 +234,7 @@ const SCENES: Scene[] = [
           ))}
         </ul>
         <div className="mt-3 flex items-center justify-between rounded-lg bg-[#3D6AF5] px-3 py-2 text-[13px] font-bold text-white">
-          3 selected <span className="inline-flex items-center gap-1">Shortlist <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+          {t("3 selected")} <span className="inline-flex items-center gap-1">{t("Shortlist")} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
         </div>
       </AppCard>
     ),
@@ -361,8 +362,8 @@ const SignalMap: React.FC<{ active: number; onSelect: (i: number) => void; tabId
               transition={{ duration: 0.55, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
             >
               <span className="signal-node-text">
-                <small>Problem {pad(i + 1)}</small>
-                <span>{s.before}</span>
+                <small>{t("Problem")} {pad(i + 1)}</small>
+                <span>{t(s.before)}</span>
               </span>
               <span ref={(el) => (left.current[i] = el)} className="signal-badge">
                 <s.BeforeIcon aria-hidden="true" />
@@ -386,10 +387,10 @@ const SignalMap: React.FC<{ active: number; onSelect: (i: number) => void; tabId
           <i className="signal-ring signal-ring-3" aria-hidden="true" />
           <span className="signal-core-mark"><Sparkles aria-hidden="true" /></span>
           <strong>IndustriaLink</strong>
-          <small>One hiring list</small>
+          <small>{t("One hiring list")}</small>
           <AnimatePresence mode="wait" initial={false}>
             <motion.em key={scene.key} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }}>
-              <i aria-hidden="true" /> Fixing {pad(active + 1)}
+              <i aria-hidden="true" /> {t("Fixing")} {pad(active + 1)}
             </motion.em>
           </AnimatePresence>
         </motion.div>
@@ -415,9 +416,9 @@ const SignalMap: React.FC<{ active: number; onSelect: (i: number) => void; tabId
                 <s.AfterIcon aria-hidden="true" />
               </span>
               <span className="signal-node-text">
-                <small>Outcome {pad(i + 1)}</small>
-                <span>{s.after}</span>
-                <em><CheckCircle2 aria-hidden="true" /> {s.proof}</em>
+                <small>{t("Outcome")} {pad(i + 1)}</small>
+                <span>{t(s.after)}</span>
+                <em><CheckCircle2 aria-hidden="true" /> {t(s.proof)}</em>
               </span>
             </motion.button>
           );
@@ -445,8 +446,8 @@ const ProblemChips: React.FC<{ active: number; onSelect: (i: number) => void; ta
             on ? "border-amber-400/35 bg-amber-400/[0.07]" : "border-white/[0.07] bg-white/[0.02]"}`}>
           <span className={`mt-0.5 font-mono text-xs font-semibold ${on ? "text-accent" : "text-white/35"}`}>{pad(i + 1)}</span>
           <span>
-            <span className={`block text-[13px] ${on ? "text-white/50 line-through decoration-rose-300/50" : "text-white/45"}`}>{s.before}</span>
-            <span className={`mt-0.5 block whitespace-nowrap text-[15px] font-semibold ${on ? "text-white" : "text-white/75"}`}>{s.after}</span>
+            <span className={`block text-[13px] ${on ? "text-white/50 line-through decoration-rose-300/50" : "text-white/45"}`}>{t(s.before)}</span>
+            <span className={`mt-0.5 block whitespace-nowrap text-[15px] font-semibold ${on ? "text-white" : "text-white/75"}`}>{t(s.after)}</span>
           </span>
         </button>
       );
@@ -491,20 +492,20 @@ export const EmployerBeforeAfter: React.FC = () => {
           <motion.div key={scene.key} {...fade} className="grid md:grid-cols-2">
             <div className="border-b border-white/[0.07] p-5 sm:p-6 md:border-b-0 md:border-r">
               <p className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-rose-300/80">
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-400/80" aria-hidden="true" /> Today
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-400/80" aria-hidden="true" /> {t("Today")}
               </p>
               <scene.Before />
             </div>
             <div className="bg-white/[0.015] p-5 sm:p-6">
               <p className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300/90">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> In IndustriaLink
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> {t("In IndustriaLink")}
               </p>
               <scene.After />
             </div>
             <div className="flex items-start gap-3 border-t border-white/[0.07] px-5 py-4 sm:px-6 md:col-span-2">
               <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
               <p className="text-sm leading-6 text-white/70">
-                <strong className="font-semibold text-white">{scene.after}.</strong> {scene.detail}
+                <strong className="font-semibold text-white">{t(scene.after)}.</strong> {t(scene.detail)}
               </p>
             </div>
           </motion.div>

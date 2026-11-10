@@ -1,19 +1,14 @@
-/**
- * "App language" menu in the header. The landing page stays English; the
- * choice is sent to the IndustriaLink app (?lang=) on every app link.
- */
-import React, { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown, Languages } from "lucide-react";
-import { APP_LANGS, getAppLang, onAppLangChange, setAppLang } from "../lib/links";
-
-export const useAppLang = () => useSyncExternalStore(onAppLangChange, getAppLang, () => undefined);
+import { APP_LANGS } from "../lib/links";
+import { t, useLang } from "../lib/i18n";
 
 export const AppLanguagePicker: React.FC<{ variant?: "menu" | "list" }> = ({ variant = "menu" }) => {
-  const lang = useAppLang() ?? "en";
+  const { lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
-  const now = APP_LANGS.find((l) => l.code === lang)!;
+  const now = APP_LANGS.find((l) => l.code === lang) ?? APP_LANGS[0];
 
   useEffect(() => {
     if (!open) return;
@@ -33,7 +28,7 @@ export const AppLanguagePicker: React.FC<{ variant?: "menu" | "list" }> = ({ var
     return (
       <div>
         <p id={id} className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-white/60">
-          <Languages className="h-3.5 w-3.5" aria-hidden="true" /> App language
+          <Languages className="h-3.5 w-3.5" aria-hidden="true" /> {t("App language")}
         </p>
         <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap gap-1.5">
           {APP_LANGS.map((l) => (
@@ -43,7 +38,7 @@ export const AppLanguagePicker: React.FC<{ variant?: "menu" | "list" }> = ({ var
               role="radio"
               aria-checked={lang === l.code}
               aria-label={l.english}
-              onClick={() => setAppLang(l.code)}
+              onClick={() => setLang(l.code)}
               className={`h-9 rounded-full border px-3 text-sm font-semibold transition-colors focus-ring ${
                 lang === l.code ? "border-primary-light/50 bg-primary/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70 hover:text-white"
               }`}
@@ -63,8 +58,8 @@ export const AppLanguagePicker: React.FC<{ variant?: "menu" | "list" }> = ({ var
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label={`App language: ${now.english}`}
-        title="Language of the IndustriaLink app"
+        aria-label={`${t("App language")}: ${now.english}`}
+        title={t("The app opens in this language.")}
         className="inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-text-primary focus-ring"
       >
         <Languages className="h-4 w-4 text-primary-light" aria-hidden="true" />
@@ -73,8 +68,8 @@ export const AppLanguagePicker: React.FC<{ variant?: "menu" | "list" }> = ({ var
       </button>
       {open && (
         <div className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-xl border border-white/10 bg-[#161a21] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)]">
-          <p className="border-b border-white/[0.08] px-4 py-2.5 text-xs leading-5 text-white/55">The app opens in this language.</p>
-          <ul role="listbox" aria-label="App language" className="py-1">
+          <p className="border-b border-white/[0.08] px-4 py-2.5 text-xs leading-5 text-white/55">{t("The app opens in this language.")}</p>
+          <ul role="listbox" aria-label={t("App language")} className="py-1">
             {APP_LANGS.map((l) => (
               <li key={l.code}>
                 <button
@@ -82,7 +77,7 @@ export const AppLanguagePicker: React.FC<{ variant?: "menu" | "list" }> = ({ var
                   role="option"
                   aria-selected={lang === l.code}
                   onClick={() => {
-                    setAppLang(l.code);
+                    setLang(l.code);
                     setOpen(false);
                   }}
                   className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.05] ${lang === l.code ? "bg-primary/15" : ""}`}

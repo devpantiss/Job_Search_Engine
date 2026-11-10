@@ -55,6 +55,7 @@ import EmployerBeforeAfter from "../../components/EmployerBeforeAfter";
 import EmployerPrograms from "../../components/EmployerPrograms";
 import EmployerPlans from "../../components/EmployerPlans";
 import { scrollToSection, scrollToY } from "../../lib/scroll";
+import { t } from "../../lib/i18n";
 
 type Audience = "employee" | "employer";
 type Icon = React.ElementType;
@@ -282,13 +283,13 @@ function SectionHeader({
 }) {
   return (
     <motion.header {...reveal} className={centered ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
-      <p className="audience-kicker">{eyebrow}</p>
+      <p className="audience-kicker">{t(eyebrow)}</p>
       <h2 id={id} className="section-title mt-5 text-white">
-        {title}
+        {t(title)}
       </h2>
       {body && (
         <p className={`mt-5 max-w-2xl text-base leading-7 text-white/70 sm:text-lg ${centered ? "mx-auto" : ""}`}>
-          {body}
+          {t(body)}
         </p>
       )}
     </motion.header>
@@ -299,7 +300,7 @@ function Fact({ value, label }: { value: string; label: string }) {
   return (
     <motion.div {...reveal} className="border-l border-white/15 pl-5">
       <p className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">{value}</p>
-      <p className="mt-2 text-sm text-white/70">{label}</p>
+      <p className="mt-2 text-sm text-white/70">{t(label)}</p>
     </motion.div>
   );
 }
@@ -307,9 +308,11 @@ function Fact({ value, label }: { value: string; label: string }) {
 function FAQSection({ audience }: { audience: Audience }) {
   const [open, setOpen] = useState(0);
   const [query, setQuery] = useState("");
-  const items = faq[audience].filter(([question, answer]) =>
-    `${question} ${answer}`.toLowerCase().includes(query.toLowerCase())
-  );
+  const items = faq[audience]
+    .map(([question, answer]) => [t(question), t(answer)])
+    .filter(([question, answer]) =>
+      `${question} ${answer}`.toLowerCase().includes(query.toLowerCase())
+    );
   return (
     <section id="faq" className="audience-section border-t border-white/[0.07]">
       <div className="audience-container grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
@@ -317,17 +320,17 @@ function FAQSection({ audience }: { audience: Audience }) {
           <SectionHeader eyebrow="Questions" title="Straight answers." body="What people ask us most before they start." />
           <label className="mt-8 flex max-w-sm items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.04] px-4 py-3 text-white/60 transition-colors focus-within:border-primary/50 focus-within:bg-white/[0.06]">
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="sr-only">Search questions</span>
+            <span className="sr-only">{t("Search questions")}</span>
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter questions..."
+              placeholder={t("Filter questions...")}
               className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/45"
             />
             {query.length > 0 && (
               <button
                 type="button"
-                aria-label="Clear question filter"
+                aria-label={t("Clear question filter")}
                 onClick={() => setQuery("")}
                 className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white"
               >
@@ -339,13 +342,13 @@ function FAQSection({ audience }: { audience: Audience }) {
         <div className="space-y-3">
           {items.length === 0 && (
             <p className="rounded-[14px] border border-white/[0.08] px-6 py-5 text-base text-white/70">
-              No question matches “{query}”.{" "}
+              {t("No question matches")} “{query}”.{" "}
               <a
                 className="font-semibold text-white underline"
                 href={contactLink("Question about IndustriaLink")}
                 {...newTab(contactLink("Question about IndustriaLink"))}
               >
-                Ask us
+                {t("Ask us")}
               </a>
               .
             </p>
@@ -430,17 +433,17 @@ function EmployeeHero() {
         >
           <p className="audience-kicker">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Jobs built around real skills
+            {t("Jobs built around real skills")}
           </p>
           <h1 className="hero-title mt-6 max-w-4xl text-white">
-            Your skills.
+            {t("Your skills.")}
             <br />
-            <span className="text-primary-light">Your future.</span>
+            <span className="text-primary-light">{t("Your future.")}</span>
             <br />
-            One job away.
+            {t("One job away.")}
           </h1>
           <p className="mt-7 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
-            Find industrial jobs across India. One profile, clear applications, and no placement fees.
+            {t("Find industrial jobs across India. One profile, clear applications, and no placement fees.")}
           </p>
         </motion.div>
         <motion.div
@@ -454,7 +457,7 @@ function EmployeeHero() {
             {...newTab(app.jobs())}
             className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-bold text-white transition-all hover:bg-primary-hover focus-ring"
           >
-            <span>Find jobs</span>
+            <span>{t("Find jobs")}</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </a>
           <a
@@ -462,14 +465,14 @@ function EmployeeHero() {
             {...newTab(app.workerSignUp())}
             className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-black/25 px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:bg-white/[0.08] focus-ring"
           >
-            Create your free profile
+            {t("Create your free profile")}
           </a>
           <button
             type="button"
             onClick={() => scrollToSection("trades", -100)}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 text-sm font-semibold text-white/80 backdrop-blur-md transition-colors hover:border-white/20 hover:text-white focus-ring"
           >
-            <span>Explore {employeeSectorWorlds.length} trades</span>
+            <span>{t("Explore {n} trades")}</span>
             <ArrowDown className="h-4 w-4" aria-hidden="true" />
           </button>
         </motion.div>
@@ -496,15 +499,15 @@ function EmployerHero() {
         >
           <p className="audience-kicker audience-kicker-amber">
             <span className="h-2 w-2 rounded-full bg-amber-300" aria-hidden="true" />
-            Hiring for industrial worksites
+            {t("Hiring for industrial worksites")}
           </p>
           <h1 className="hero-title mt-6 max-w-4xl text-white">
-            Build a workforce
+            {t("Build a workforce")}
             <br />
-            that keeps production <span className="text-accent">moving.</span>
+            {t("that keeps production moving.")}
           </h1>
           <p className="mt-7 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
-            Post a job, get applications from skilled workers with their trade and certificates, and shortlist in one place.
+            {t("Post a job, get applications from skilled workers with their trade and certificates, and shortlist in one place.")}
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a
@@ -512,7 +515,7 @@ function EmployerHero() {
               {...newTab(app.employerSignUp())}
               className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-[#15100a] transition-all hover:bg-amber-400 focus-ring"
             >
-              <span>Post a job</span>
+              <span>{t("Post a job")}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
             <a
@@ -520,25 +523,25 @@ function EmployerHero() {
               {...newTab(contactLink("I’d like a demo of IndustriaLink for hiring"))}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/25 px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:bg-white/[0.08] focus-ring"
             >
-              Book a demo
+              {t("Book a demo")}
             </a>
             <button
               type="button"
               onClick={() => scrollToSection("pricing", -100)}
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 text-sm font-semibold text-white/80 backdrop-blur-md transition-colors hover:border-amber-400/30 hover:text-white focus-ring"
             >
-              <span>Compare plans</span>
+              <span>{t("Compare plans")}</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/75">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-accent" aria-hidden="true" />
-              Trade and certificates on every profile
+              {t("Trade and certificates on every profile")}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-accent" aria-hidden="true" />
-              Built for volume hiring
+              {t("Built for volume hiring")}
             </span>
           </div>
           <div className="mt-12 grid max-w-xl grid-cols-3 gap-6">
@@ -599,13 +602,13 @@ function EmployeeSectorWorlds() {
       <div className="audience-container relative">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="audience-kicker">Skilled trades</p>
+            <p className="audience-kicker">{t("Skilled trades")}</p>
             <h2 id="trades-heading" className="mt-4 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
-              Find your trade
+              {t("Find your trade")}
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-6 text-white/60 sm:text-right">
-            The trades employers hire for most. Open one to see its jobs.
+            {t("The trades employers hire for most. Open one to see its jobs.")}
           </p>
         </header>
 
@@ -626,10 +629,10 @@ function EmployeeSectorWorlds() {
                   >
                     <span className="trade-index-num">{pad(i + 1)}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="trade-index-name">{w.lineOne}</span>
+                      <span className="trade-index-name">{t(w.lineOne)}</span>
                       <span className="trade-index-sub" aria-hidden={!on}>
                         <span>
-                          {w.lineTwo}
+                          {t(w.lineTwo)}
                           <small>{w.roles}</small>
                         </span>
                       </span>
@@ -667,7 +670,7 @@ function EmployeeSectorWorlds() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.3 }}
               >
-                {world.body}
+                {t(world.body)}
               </motion.p>
             </AnimatePresence>
           </div>
@@ -681,10 +684,10 @@ function EmployeeSectorWorlds() {
                 <img src={photo(w.images[0], 800)} alt="" loading="lazy" decoding="async" />
                 <span className="trade-card-scrim" aria-hidden="true" />
                 <span className="relative">
-                  <strong>{w.lineOne}</strong>
-                  <em>{w.lineTwo}</em>
+                  <strong>{t(w.lineOne)}</strong>
+                  <em>{t(w.lineTwo)}</em>
                   <span className="trade-card-cta">
-                    See {w.name.toLowerCase()} jobs <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    {t(`See ${w.name.toLowerCase()} jobs`)} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </span>
               </a>
@@ -775,19 +778,19 @@ function EmployerTalentAtlas() {
       <div className="employer-spectrum-sticky">
         <header className="audience-container employer-spectrum-heading">
           <div>
-            <p className="audience-kicker">Roles across the floor</p>
+            <p className="audience-kicker">{t("Roles across the floor")}</p>
             <h2 id="employer-talent-title">
-              Hire for every
+              {t("Hire for every")}
               <br />
-              <span>shift-critical skill.</span>
+              <span>{t("shift-critical skill.")}</span>
             </h2>
           </div>
           <div className="employer-spectrum-summary">
             <strong>{pad(total)}</strong>
             <p>
-              trades
+              {t("trades")}
               <br />
-              one place to hire
+              {t("one place to hire")}
             </p>
           </div>
         </header>
@@ -831,23 +834,23 @@ function EmployerTalentAtlas() {
                 <span className="employer-spectrum-number">{pad(index + 1)}</span>
                 <div className="employer-spectrum-collapsed">
                   <ItemIcon aria-hidden="true" />
-                  <strong>{item.name}</strong>
+                  <strong>{t(item.name)}</strong>
                 </div>
                 <div className="employer-spectrum-detail">
                   <div className="employer-spectrum-detail-label">
                     <ItemIcon aria-hidden="true" />
                     <span>
-                      {lineOne} {lineTwo}
+                      {t(lineOne)} {t(lineTwo)}
                     </span>
                   </div>
-                  <h3>{item.name}</h3>
-                  <p>{`Find ${item.name.toLowerCase()}s with their skills, certificates and experience on one profile.`}</p>
+                  <h3>{t(item.name)}</h3>
+                  <p>{t(`Find ${item.name.toLowerCase()}s with their skills, certificates and experience on one profile.`)}</p>
                   <div className="employer-spectrum-meta">
-                    <span>Certificates on profile</span>
-                    <span>Odisha · India · Global</span>
+                    <span>{t("Certificates on profile")}</span>
+                    <span>{t("Odisha · India · Global")}</span>
                   </div>
                   <a tabIndex={selected ? 0 : -1} href={app.employerSignUp()} {...newTab(app.employerSignUp())}>
-                    Hire {item.name.toLowerCase()}s <ArrowRight aria-hidden="true" />
+                    {t(`Hire ${item.name.toLowerCase()}s`)} <ArrowRight aria-hidden="true" />
                   </a>
                 </div>
               </article>
@@ -855,14 +858,14 @@ function EmployerTalentAtlas() {
           })}
         </div>
         <footer className="audience-container employer-spectrum-foot">
-          <span>Scroll over the photos or hover a trade</span>
+          <span>{t("Scroll over the photos or hover a trade")}</span>
           <div className="employer-spectrum-dots" aria-hidden="true">
             {employerTrades.map((item, index) => (
               <i key={item.name} className={index === activeRole ? "is-active" : index < activeRole ? "is-done" : ""} />
             ))}
           </div>
           <button type="button" onClick={skip} className="employer-spectrum-skip focus-ring">
-            Skip trades <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("Skip trades")} <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </footer>
       </div>
@@ -906,8 +909,8 @@ function EmployeeFeatureGrid() {
                 <span className="why-card-icon">
                   <FeatureIcon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-auto pt-10 text-xl font-semibold tracking-[-0.02em] text-white">{title}</h3>
-                <p className="mt-2 text-[15px] leading-6 text-white/75">{body}</p>
+                <h3 className="mt-auto pt-10 text-xl font-semibold tracking-[-0.02em] text-white">{t(title)}</h3>
+                <p className="mt-2 text-[15px] leading-6 text-white/75">{t(body)}</p>
               </div>
             </motion.article>
           ))}
@@ -1019,7 +1022,7 @@ function EmployeeProcess() {
             body="Five steps. No repeated paperwork and no placement fees."
           />
           <a href={app.workerSignUp()} {...newTab(app.workerSignUp())} className="btn-primary shrink-0 self-start focus-ring lg:self-auto">
-            Start with step 1 <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            {t("Start with step 1")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
 
@@ -1060,10 +1063,10 @@ function EmployeeProcess() {
                       <StepIcon className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1 text-left">
-                      <span className="flow-num">Step {pad(i + 1)}</span>
-                      <span className="flow-title">{s.title}</span>
+                      <span className="flow-num">{t("Step")} {pad(i + 1)}</span>
+                      <span className="flow-title">{t(s.title)}</span>
                       <span className="flow-more">
-                        <span>{s.body}</span>
+                        <span>{t(s.body)}</span>
                       </span>
                     </span>
                   </button>
@@ -1091,7 +1094,7 @@ function EmployeeProcess() {
             <div className="flow-top">
               <span className="flow-chip">
                 <step.icon className="h-4 w-4" aria-hidden="true" />
-                {step.meta}
+                {t(step.meta)}
               </span>
               <span className="flow-count">
                 {pad(active + 1)} <i>/ {pad(total)}</i>
@@ -1107,8 +1110,8 @@ function EmployeeProcess() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               >
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
+                <h3>{t(step.title)}</h3>
+                <p>{t(step.body)}</p>
               </motion.div>
             </AnimatePresence>
 
@@ -1159,18 +1162,18 @@ function EmployerProcess() {
           <motion.div {...reveal} className="employer-process-heading-meta">
             <strong>05</strong>
             <span>
-              stages
+              {t("stages")}
               <br />
-              one shared list
+              {t("one shared list")}
             </span>
           </motion.div>
         </div>
         <motion.div {...reveal} className="employer-process-pipeline">
           <header>
             <span>
-              <i /> Hiring pipeline
+              <i /> {t("Hiring pipeline")}
             </span>
-            <p>Job post → first day</p>
+            <p>{t("Job post → first day")}</p>
           </header>
           <ol>
             <span className="employer-process-rail" aria-hidden="true">
@@ -1191,12 +1194,12 @@ function EmployerProcess() {
                   </span>
                 )}
                 <article>
-                  <small>{label}</small>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
+                  <small>{t(label)}</small>
+                  <h3>{t(title)}</h3>
+                  <p>{t(body)}</p>
                   <footer>
                     <CheckCircle2 />
-                    {outcome}
+                    {t(outcome)}
                   </footer>
                 </article>
               </motion.li>
@@ -1204,10 +1207,10 @@ function EmployerProcess() {
           </ol>
           <footer>
             <p>
-              <ShieldCheck /> Every stage stays visible to the people responsible for the hire.
+              <ShieldCheck /> {t("Every stage stays visible to the people responsible for the hire.")}
             </p>
             <a href={app.employerSignUp()} {...newTab(app.employerSignUp())}>
-              Post your first job <ArrowRight />
+              {t("Post your first job")} <ArrowRight />
             </a>
           </footer>
         </motion.div>
@@ -1241,7 +1244,7 @@ function JobsMarquee() {
                 <Factory className="h-5 w-5 text-primary-light" aria-hidden="true" />
               </span>
               <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">
-                {job.openings} openings
+                {job.openings} {t("openings")}
               </span>
             </div>
             <h3 className="mt-8 text-lg font-semibold text-white">{job.title}</h3>
@@ -1262,7 +1265,7 @@ function JobsMarquee() {
               {...newTab(job.href)}
               className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-light transition-colors hover:text-blue-300"
             >
-              {live ? "See this job" : "See similar jobs"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              {live ? t("See this job") : t("See similar jobs")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
           </article>
         ))}
@@ -1282,8 +1285,8 @@ function EmployeeBenefitsSection() {
             body="Compare what comes with a job, not just the salary at the top."
           />
           <motion.div {...reveal} className="max-w-xs border-l border-primary/40 pl-5">
-            <p className="text-3xl font-semibold tracking-[-.03em] text-white">8 benefits</p>
-            <p className="mt-2 text-sm leading-6 text-white/65">shown before you apply</p>
+            <p className="text-3xl font-semibold tracking-[-.03em] text-white">{t("8 benefits")}</p>
+            <p className="mt-2 text-sm leading-6 text-white/65">{t("shown before you apply")}</p>
           </motion.div>
         </div>
         <div className="mt-10 grid grid-cols-2 gap-3 md:mt-14 md:auto-rows-[minmax(190px,auto)] md:grid-cols-12">
@@ -1312,11 +1315,11 @@ function EmployeeBenefitsSection() {
                   </span>
                 </div>
                 <div className="mt-auto pt-8">
-                  <p className="text-xs font-semibold uppercase tracking-[.12em] text-white/60">{label}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[.12em] text-white/60">{t(label)}</p>
                   <h3 className={`mt-2 font-semibold tracking-[-.02em] text-white ${i === 0 ? "text-2xl" : "text-lg"}`}>
-                    {title}
+                    {t(title)}
                   </h3>
-                  <p className="mt-2 max-w-md text-sm leading-6 text-white/70">{body}</p>
+                  <p className="mt-2 max-w-md text-sm leading-6 text-white/70">{t(body)}</p>
                 </div>
               </div>
             </motion.article>
@@ -1458,7 +1461,7 @@ function StickyNav({ audience }: { audience: Audience }) {
                 isCurrent ? "text-white" : "text-white/60 hover:bg-white/[0.04] hover:text-white"
               }`}
             >
-              {label}
+              {t(label)}
               {isCurrent && (
                 <motion.span
                   layoutId="audience-sticky-nav-indicator"
@@ -1543,14 +1546,14 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
           aria-hidden="true"
         />
         <motion.div {...reveal} className="audience-container relative text-center">
-          <p className="audience-kicker">Ready when you are</p>
+          <p className="audience-kicker">{t("Ready when you are")}</p>
           <h2 className="hero-title mx-auto mt-6 max-w-4xl text-white">
-            {isEmployer ? "Start hiring skilled workers today." : "Your next job starts with one profile."}
+            {isEmployer ? t("Start hiring skilled workers today.") : t("Your next job starts with one profile.")}
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-white/70 sm:text-lg">
             {isEmployer
-              ? "Post your first job for free, or talk to our team about hiring at several sites."
-              : "Create your free profile and let approved employers find your skills."}
+              ? t("Post your first job for free, or talk to our team about hiring at several sites.")
+              : t("Create your free profile and let approved employers find your skills.")}
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <a
@@ -1562,7 +1565,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
                   : "bg-primary text-white hover:bg-primary-hover"
               }`}
             >
-              <span>{isEmployer ? "Post a job" : "Find jobs"}</span>
+              <span>{isEmployer ? t("Post a job") : t("Find jobs")}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
             <a
@@ -1570,7 +1573,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
               {...newTab(isEmployer ? contactLink("I’d like a demo of IndustriaLink for hiring") : app.workerSignUp())}
               className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[.04] px-6 text-base font-semibold text-white backdrop-blur-md transition-all hover:bg-white/[.08] focus-ring"
             >
-              {isEmployer ? "Book a demo" : "Create profile"}
+              {isEmployer ? t("Book a demo") : t("Create profile")}
             </a>
           </div>
         </motion.div>
@@ -1586,7 +1589,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
             exit={{ opacity: 0, y: 8 }}
             onClick={() => scrollToY(0)}
             className="fixed bottom-8 right-6 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#1e2128]/90 text-white shadow-xl backdrop-blur-md transition-transform focus-ring lg:flex"
-            aria-label="Back to top"
+            aria-label={t("Back to top")}
           >
             <ArrowUp className="h-4 w-4" />
           </motion.button>
@@ -1627,7 +1630,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
                       : "border border-white/10 text-white"
                   }`}
                 >
-                  {action.label}
+                  {t(action.label)}
                   {action.label === "Contact us" ? (
                     <LifeBuoy className="h-4 w-4" aria-hidden="true" />
                   ) : (
@@ -1643,7 +1646,7 @@ const AudienceOverviewPage: React.FC<{ audience: Audience }> = ({ audience }) =>
           onClick={() => setMobileActionsOpen((open) => !open)}
           aria-expanded={mobileActionsOpen}
           aria-controls="mobile-quick-actions"
-          aria-label={mobileActionsOpen ? "Close quick actions" : "Open quick actions"}
+          aria-label={mobileActionsOpen ? t("Close quick actions") : t("Open quick actions")}
           className={`flex h-14 w-14 items-center justify-center rounded-full shadow-[0_12px_30px_rgba(0,0,0,.45)] transition-colors focus-ring ${
             isEmployer ? "bg-accent text-black" : "bg-primary text-white"
           }`}

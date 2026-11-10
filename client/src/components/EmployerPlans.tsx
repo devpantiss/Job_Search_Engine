@@ -10,6 +10,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Minus, ShieldCheck } from "lucide-react";
 import { app, contactLink, newTab } from "../lib/links";
+import { t } from "../lib/i18n";
 
 type Cell = boolean | string;
 
@@ -173,7 +174,7 @@ export const EmployerPlans: React.FC = () => {
               <button key={p.name} type="button" role="tab" aria-selected={on} aria-controls={`${id}-stage`} onClick={() => setActive(i)}
                 className={`relative h-9 rounded-full px-4 text-[13px] font-semibold transition-colors duration-200 focus-ring sm:px-5 ${on ? "text-[#16110a]" : "text-white/60 hover:text-white"}`}>
                 {on && <motion.span layoutId={`${id}-pill`} transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }} className="absolute inset-0 rounded-full bg-accent" aria-hidden="true" />}
-                <span className="relative">{p.name}</span>
+                <span className="relative">{t(p.name)}</span>
               </button>
             );
           })}
@@ -224,28 +225,28 @@ export const EmployerPlans: React.FC = () => {
 
               <div className="flex items-start justify-between gap-3">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300/75">
-                  {pad(i + 1)} · {p.eyebrow}
+                  {pad(i + 1)} · {t(p.eyebrow)}
                 </p>
-                {p.badge && <span className="shrink-0 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-amber-200">{p.badge}</span>}
+                {p.badge && <span className="shrink-0 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-amber-200">{t(p.badge)}</span>}
               </div>
-              <h3 className="mt-3 text-[34px] font-bold leading-none tracking-[-0.035em] text-white">{p.name}</h3>
+              <h3 className="mt-3 text-[34px] font-bold leading-none tracking-[-0.035em] text-white">{t(p.name)}</h3>
 
               <div className="mt-6 flex items-end gap-3 border-y border-white/[0.07] py-5">
-                <span className="whitespace-nowrap text-[34px] font-bold leading-[0.9] tracking-[-0.04em] text-white sm:text-[42px]">{p.price}</span>
-                <span className="pb-0.5 text-xs leading-4 text-white/50">{p.priceNote}</span>
+                <span className="whitespace-nowrap text-[34px] font-bold leading-[0.9] tracking-[-0.04em] text-white sm:text-[42px]">{t(p.price)}</span>
+                <span className="pb-0.5 text-xs leading-4 text-white/50">{t(p.priceNote)}</span>
               </div>
 
               {/* Front card only: summary, action, points */}
               <div className="flex flex-1 flex-col" style={{ pointerEvents: front ? "auto" : "none" }}>
-                <p className="mt-5 text-sm leading-6 text-white/65">{p.summary}</p>
+                <p className="mt-5 text-sm leading-6 text-white/65">{t(p.summary)}</p>
                 <a href={p.href} {...newTab(p.href)} tabIndex={front ? 0 : -1}
                   className={`group mt-5 inline-flex h-12 items-center justify-between rounded-xl px-5 text-sm font-bold transition-colors focus-ring ${
                     p.badge ? "bg-accent text-[#0B0803] hover:bg-amber-400" : "border border-white/12 bg-white/[0.04] text-white hover:border-amber-400/40"
                   }`}>
-                  {p.cta}
+                  {t(p.cta)}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </a>
-                <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40">{p.intro ?? "Included"}</p>
+                <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40">{p.intro ? t(p.intro) : t("Included")}</p>
                 <ul role="list" className="mt-3 space-y-2.5">
                   {p.features.map((f, fi) => (
                     <motion.li
@@ -258,7 +259,7 @@ export const EmployerPlans: React.FC = () => {
                       <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-amber-400/15 text-accent">
                         <Check className="h-2.5 w-2.5" strokeWidth={3} aria-hidden="true" />
                       </span>
-                      {f}
+                      {t(f)}
                     </motion.li>
                   ))}
                 </ul>
@@ -284,7 +285,7 @@ export const EmployerPlans: React.FC = () => {
       </div>
 
       <p className="mt-5 flex items-center justify-center gap-2 text-xs text-white/55">
-        <ShieldCheck className="h-3.5 w-3.5 text-emerald-300/70" aria-hidden="true" /> Always free for workers. No placement fees, ever.
+        <ShieldCheck className="h-3.5 w-3.5 text-emerald-300/70" aria-hidden="true" /> {t("Free for workers. Never pay anyone for a job.")}
       </p>
 
       {/* Compare all features */}
@@ -292,7 +293,7 @@ export const EmployerPlans: React.FC = () => {
         <div className="text-center">
           <button type="button" aria-expanded={compare} aria-controls={`${id}-compare`} onClick={() => setCompare((c) => !c)}
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[13px] font-semibold text-amber-200 transition-colors hover:border-amber-400/35 focus-ring">
-            {compare ? "Hide comparison" : "Compare all features"}
+            {compare ? t("Hide comparison") : t("Compare all features")}
             <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${compare ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
         </div>
@@ -305,12 +306,12 @@ export const EmployerPlans: React.FC = () => {
                 <table className="w-full min-w-[560px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-white/[0.07]">
-                      <th scope="col" className="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/40">Feature</th>
+                      <th scope="col" className="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/40">{t("Feature")}</th>
                       {PLANS.map((p, i) => (
                         <th key={p.name} scope="col">
                           <button type="button" onClick={() => setActive(i)}
                             className={`w-full px-3 py-3.5 text-center text-[13px] font-bold transition-colors duration-300 focus-ring ${i === active ? "text-accent" : "text-white hover:text-amber-200"}`}>
-                            {p.name}
+                            {t(p.name)}
                           </button>
                         </th>
                       ))}
@@ -319,17 +320,17 @@ export const EmployerPlans: React.FC = () => {
                   {COMPARE.map((g, gi) => (
                     <tbody key={g.group}>
                       <tr>
-                        <th colSpan={4} scope="colgroup" className="px-5 pb-1.5 pt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-300/70">{g.group}</th>
+                        <th colSpan={4} scope="colgroup" className="px-5 pb-1.5 pt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-300/70">{t(g.group)}</th>
                       </tr>
                       {g.rows.map(([label, a, b, c], ri) => (
                         <motion.tr key={label}
                           initial={reduceMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.3, delay: 0.1 + (gi * 5 + ri) * 0.025, ease }}
                           className="border-t border-white/[0.04]">
-                          <th scope="row" className="px-5 py-2.5 text-[13px] font-normal text-white/70">{label}</th>
+                          <th scope="row" className="px-5 py-2.5 text-[13px] font-normal text-white/70">{t(label)}</th>
                           {[a, b, c].map((v, k) => (
                             <td key={k} className={`w-[17%] px-3 py-2.5 text-center transition-colors duration-500 ${k === active ? "bg-amber-400/[0.06]" : ""}`}>
-                              <Mark v={v} />
+                              <Mark v={typeof v === "string" ? t(v) : v} />
                             </td>
                           ))}
                         </motion.tr>

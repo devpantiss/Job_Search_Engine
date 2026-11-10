@@ -33,6 +33,7 @@ import {
 import type { DashTrade } from "../utils/searchData";
 import { app, newTab, openApp } from "../lib/links";
 import { fromFeed, matchFeed, useFeed, type Feed } from "../lib/feed";
+import { t } from "../lib/i18n";
 
 const TRADES: { key: DashTrade; label: string; icon: React.ElementType }[] = [
   { key: "welder", label: "Welder", icon: Flame },
@@ -156,13 +157,13 @@ export const JobFinder: React.FC = () => {
 
   const question = (title: string, sub: string) => (
     <>
-      <legend className="text-[22px] font-bold leading-tight tracking-[-0.02em] text-white sm:text-[26px]">{title}</legend>
-      <p className="mt-1.5 text-sm text-white/55">{sub}</p>
+      <legend className="text-[22px] font-bold leading-tight tracking-[-0.02em] text-white sm:text-[26px]">{t(title)}</legend>
+      <p className="mt-1.5 text-sm text-white/55">{t(sub)}</p>
       {live && (
         /* Phones: the "Your search" panel is below the list, so show the live count here too. */
         <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-white/75 lg:hidden" aria-hidden="true">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          {plural(matches.length, "job matches", "jobs match")} so far
+          {matches.length} {t("matches found")}
         </p>
       )}
     </>
@@ -194,8 +195,8 @@ export const JobFinder: React.FC = () => {
                     {complete ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : i + 1}
                   </span>
                   <span className="min-w-0 text-left leading-tight">
-                    <span className={`${current ? "block" : "hidden sm:block"} truncate text-[12px] font-semibold ${current || complete ? "text-white" : "text-white/40"}`}>{label}</span>
-                    {complete && answers[i] && <span className="hidden truncate text-[11px] text-white/50 md:block">{answers[i]}</span>}
+                    <span className={`${current ? "block" : "hidden sm:block"} truncate text-[12px] font-semibold ${current || complete ? "text-white" : "text-white/40"}`}>{t(label)}</span>
+                    {complete && answers[i] && <span className="hidden truncate text-[11px] text-white/50 md:block">{t(answers[i])}</span>}
                   </span>
                 </button>
               </li>
@@ -204,12 +205,12 @@ export const JobFinder: React.FC = () => {
         </ol>
         {done ? (
           <button type="button" onClick={restart} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-white/70 hover:bg-white/[0.06] hover:text-white focus-ring">
-            <RotateCcw className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">Start again</span>
+            <RotateCcw className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">{t("Start again")}</span>
           </button>
         ) : (
           step > 0 && (
             <button type="button" onClick={() => setStep(step - 1)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-white/70 hover:bg-white/[0.06] hover:text-white focus-ring">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">Back</span>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">{t("Back")}</span>
             </button>
           )
         )}
@@ -223,8 +224,8 @@ export const JobFinder: React.FC = () => {
               <motion.fieldset key="trade" {...fade}>
                 {question("What work do you do?", "Tap your trade. You can change it later.")}
                 <div className="mt-6 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-                  {TRADES.map((t) => (
-                    <Tile key={t.key} icon={t.icon} label={t.label} count={count({ trade: t.key })} selected={trade === t.key} onClick={() => pickAndNext(() => setTrade(t.key))} />
+                  {TRADES.map((item) => (
+                    <Tile key={item.key} icon={item.icon} label={t(item.label)} count={count({ trade: item.key })} selected={trade === item.key} onClick={() => pickAndNext(() => setTrade(item.key))} />
                   ))}
                 </div>
               </motion.fieldset>
@@ -238,8 +239,8 @@ export const JobFinder: React.FC = () => {
                     <Tile
                       key={p.label}
                       icon={p.search ? MapPin : Globe}
-                      label={p.label}
-                      hint={p.hint}
+                      label={t(p.label)}
+                      hint={t(p.hint)}
                       count={count({ trade, place: p.search })}
                       selected={place?.label === p.label}
                       onClick={() => pickAndNext(() => setPlace(p))}
@@ -253,8 +254,8 @@ export const JobFinder: React.FC = () => {
               <motion.fieldset key="stay" {...fade}>
                 {question("Do you need food and a place to stay?", "Many site jobs give a canteen and a room.")}
                 <div className="mt-6 grid max-w-2xl gap-2.5 sm:grid-cols-2">
-                  <Tile icon={Bed} label="Yes, I need it" hint="Food or stay given" count={count({ trade, place: place?.search, foodStay: true })} selected={foodStay === true} onClick={() => pickAndNext(() => setFoodStay(true))} />
-                  <Tile icon={CircleSlash} label="Doesn’t matter" hint="Show all jobs" count={count({ trade, place: place?.search })} selected={foodStay === false} onClick={() => pickAndNext(() => setFoodStay(false))} />
+                  <Tile icon={Bed} label={t("Yes, I need it")} hint={t("Food or stay given")} count={count({ trade, place: place?.search, foodStay: true })} selected={foodStay === true} onClick={() => pickAndNext(() => setFoodStay(true))} />
+                  <Tile icon={CircleSlash} label={t("Doesn’t matter")} hint={t("Show all jobs")} count={count({ trade, place: place?.search })} selected={foodStay === false} onClick={() => pickAndNext(() => setFoodStay(false))} />
                 </div>
               </motion.fieldset>
             )}

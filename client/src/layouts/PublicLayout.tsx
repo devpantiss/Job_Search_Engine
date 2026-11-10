@@ -12,6 +12,7 @@ import { sectorsList } from "../utils/sectorConfig";
 import { app, installAppLangLinks, newTab } from "../lib/links";
 import AppLanguagePicker from "../components/AppLanguagePicker";
 import { scrollToSection, scrollToY, startSmoothScroll } from "../lib/scroll";
+import { t } from "../lib/i18n";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -158,7 +159,7 @@ export const PublicLayout: React.FC = () => {
                       aria-hidden="true"
                     />
                   )}
-                  <span className="relative z-10">{label}</span>
+                  <span className="relative z-10">{t(label)}</span>
                 </Link>
               );
             })}
@@ -171,14 +172,14 @@ export const PublicLayout: React.FC = () => {
               {...newTab(app.signIn(onEmployer ? "employer" : "worker"))}
               className="rounded-[10px] px-3.5 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-text-primary focus-ring"
             >
-              Sign in
+              {t("Sign in")}
             </a>
             <a
               href={primaryCta.href}
               {...newTab(primaryCta.href)}
               className={`group inline-flex h-10 items-center gap-1.5 rounded-[10px] px-4 text-sm font-semibold transition-all duration-200 active:scale-[0.98] focus-ring ${primaryCta.className}`}
             >
-              <span>{primaryCta.label}</span>
+              <span>{t(primaryCta.label)}</span>
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"
@@ -249,7 +250,7 @@ export const PublicLayout: React.FC = () => {
                       : "text-text-secondary hover:bg-white/[0.04] hover:text-text-primary"
                   }`}
                 >
-                  {label}
+                  {t(label)}
                 </Link>
               </li>
             );
@@ -268,21 +269,21 @@ export const PublicLayout: React.FC = () => {
             {...newTab(app.workerSignUp())}
             className="flex h-12 items-center justify-center rounded-xl bg-primary text-base font-bold text-white transition-colors hover:bg-primary-hover"
           >
-            I’m looking for work
+            {t("Create free profile")}
           </a>
           <a
             href={app.employerSignUp()}
             {...newTab(app.employerSignUp())}
             className="flex h-12 items-center justify-center rounded-xl bg-accent text-base font-bold text-[#15100a] transition-colors hover:bg-amber-400"
           >
-            I’m hiring
+            {t("Post a job")}
           </a>
           <a
             href={app.signIn(onEmployer ? "employer" : "worker")}
             {...newTab(app.signIn(onEmployer ? "employer" : "worker"))}
             className="flex h-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-base font-semibold text-text-secondary transition-colors hover:text-white"
           >
-            Sign in
+            {t("Sign in")}
           </a>
         </div>
       </nav>
@@ -313,7 +314,7 @@ export const PublicLayout: React.FC = () => {
           {/* Quick Sector Jump Bar */}
           <div className="mb-12 flex flex-col justify-between gap-4 rounded-[14px] border border-white/[0.07] bg-white/[0.02] p-4 sm:flex-row sm:items-center sm:px-6">
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-white/70">
-              Browse jobs by sector
+              {t("Browse jobs by sector")}
             </span>
             <div className="flex flex-wrap gap-2">
               {sectorsList.map((s) => (
@@ -323,7 +324,7 @@ export const PublicLayout: React.FC = () => {
                   {...newTab(app.jobs({ sector: s.key }))}
                   className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs font-medium text-text-secondary transition-all hover:border-white/25 hover:bg-white/[0.07] hover:text-white focus-ring"
                 >
-                  <span>{s.label}</span>
+                  <span>{t(s.label)}</span>
                   <ArrowUpRight className="h-3 w-3 opacity-50 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100" />
                 </a>
               ))}
@@ -334,15 +335,15 @@ export const PublicLayout: React.FC = () => {
             <div className="lg:col-span-2">
               <Logo accent={onEmployer ? "amber" : "blue"} />
               <p className="mt-4 max-w-xs text-sm leading-6 text-text-secondary">
-                Industrial jobs for skilled workers, and a simpler way for employers to hire them. Odisha, India and abroad.
+                {t("Industrial jobs for skilled workers, and a simpler way for employers to hire them. Odisha, India and abroad.")}
               </p>
               <p className="mt-4 max-w-xs text-sm leading-6 text-text-secondary">
-                Free for workers. We never ask for money to get you a job.
+                {t("Free for workers. Never pay anyone for a job.")}
               </p>
             </div>
             {FOOTER_COLUMNS.map((col) => (
-              <nav key={col.heading} aria-label={col.heading}>
-                <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-white/75">{col.heading}</h3>
+              <nav key={col.heading} aria-label={t(col.heading)}>
+                <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-white/75">{t(col.heading)}</h3>
                 <ul role="list" className="flex flex-col gap-3">
                   {col.links.map((link) => (
                     <li key={link.label}>
@@ -351,7 +352,7 @@ export const PublicLayout: React.FC = () => {
                           to={link.href}
                           className="inline-flex items-center gap-1 rounded text-sm text-text-secondary transition-colors hover:text-white focus-ring"
                         >
-                          {link.label}
+                          {t(link.label)}
                         </Link>
                       ) : (
                         <a
@@ -359,7 +360,7 @@ export const PublicLayout: React.FC = () => {
                           {...newTab(link.href)}
                           className="group inline-flex items-center gap-1 rounded text-sm text-text-secondary transition-colors hover:text-white focus-ring"
                         >
-                          <span>{link.label}</span>
+                          <span>{t(link.label)}</span>
                           <ArrowUpRight
                             className="h-3.5 w-3.5 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-70"
                             aria-hidden="true"
@@ -373,8 +374,8 @@ export const PublicLayout: React.FC = () => {
             ))}
           </div>
           <div className="mt-14 flex flex-col gap-3 border-t border-white/[0.07] pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-text-muted">© {new Date().getFullYear()} IndustriaLink. All rights reserved.</p>
-            <p className="text-xs text-text-muted">Odisha · India · Global</p>
+            <p className="text-xs text-text-muted">© {new Date().getFullYear()} IndustriaLink. {t("All rights reserved.")}</p>
+            <p className="text-xs text-text-muted">{t("Made in Odisha, built for India's industrial backbone.")}</p>
           </div>
         </div>
       </footer>

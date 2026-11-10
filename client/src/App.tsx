@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import PublicLayout from "./layouts/PublicLayout";
 import LandingPage from "./pages/job-engine/LandingPage";
 import NotFound from "./pages/NotFound";
+import { LangProvider } from "./lib/i18n";
 
 const AudienceOverviewPage = lazy(() => import("./pages/public/AudienceOverviewPage"));
 
@@ -26,29 +27,31 @@ const PageFallback = () => (
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<PublicLayout />}>
-          <Route path="/" element={<LandingPage />} />
-          <Route
-            path="/for-employees"
-            element={
-              <Suspense fallback={<PageFallback />}>
-                <AudienceOverviewPage audience="employee" />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/for-employers"
-            element={
-              <Suspense fallback={<PageFallback />}>
-                <AudienceOverviewPage audience="employer" />
-              </Suspense>
-            }
-          />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <LangProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route
+              path="/for-employees"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <AudienceOverviewPage audience="employee" />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/for-employers"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <AudienceOverviewPage audience="employer" />
+                </Suspense>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </LangProvider>
   );
 }
