@@ -1,9 +1,8 @@
 /**
- * Open jobs and counts from the dashboard app (APP_URL/feed.json).
- *
- * The dashboard publishes this file (industrialink-dashboard/src/mocks/feed.ts;
- * later the real backend). If it can't be reached, pages fall back to the
- * example jobs in landingConfig and say so.
+ * Open jobs and counts from the backend: VITE_FEED_URL, for example
+ * https://<backend>/api/v1/public/feed. Without it, APP_URL/feed.json (the dashboard passes it
+ * on to the backend in development). If it can't be reached, pages fall back to the example
+ * jobs in landingConfig and say so.
  */
 import { useEffect, useState } from "react";
 import type { SectorKey } from "../types/sector.types";
@@ -11,6 +10,8 @@ import type { DashSector, DashTrade } from "../utils/searchData";
 import { EXAMPLE_JOBS, type ExampleJob } from "../utils/landingConfig";
 import { formatCurrency } from "../utils/formatters";
 import { APP_URL, app } from "./links";
+
+const FEED_URL = import.meta.env.VITE_FEED_URL || `${APP_URL}/feed.json`;
 
 export interface FeedJob {
   id: string;
@@ -110,7 +111,7 @@ let cache: Promise<Feed | null> | null = null;
 
 /** Fetched once per visit; null when the app can't be reached. */
 export function loadFeed(): Promise<Feed | null> {
-  cache ??= fetch(`${APP_URL}/feed.json`, { mode: "cors" })
+  cache ??= fetch(FEED_URL, { mode: "cors" })
     .then((r) => (r.ok ? (r.json() as Promise<Feed>) : null))
     .then((f) => (f && f.version === 1 && Array.isArray(f.jobs) ? f : null))
     .catch(() => null);
